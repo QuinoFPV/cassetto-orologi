@@ -44,7 +44,12 @@ button:disabled{opacity:.35;cursor:default}
 .tabs { display: flex; justify-content: center; gap: 0; padding: 14px 16px 0; }
 .tabs button { border-radius: 0; min-width: 140px; font-weight: 600; }
 .tabs button:first-child { border-radius: 12px 0 0 12px; }
-.tabs button:last-child { border-radius: 0 12px 12px 0; border-left: none; }
+.tabs button:last-child { border-radius: 0 12px 12px 0; }
+.tabs button + button { border-left: none; }
+@media (max-width: 480px) { .tabs { padding-inline: 8px; } .tabs button { min-width: 0; flex: 1; padding: 0 8px; } }
+#secM { padding-top: 10px; }
+#meriFrame { flex: 1; width: 100%; border: 0; display: block; background: transparent; }
+body.solo #secM { padding-top: 0; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #0a0c0f; border-color: var(--ink); }
 #secC button.main { background: var(--amber); color: #1a1205; border-color: var(--amber); }
 #secC button:focus-visible { outline-color: var(--amber); }
@@ -75,6 +80,7 @@ html.widget body:hover #wbar { opacity: 1; }
 <div class="tabs" role="tablist" aria-label="Scegli il cassetto">
   <button type="button" role="tab" id="tabS" aria-controls="secS">Subacquei</button>
   <button type="button" role="tab" id="tabC" aria-controls="secC">Cronografi</button>
+  <button type="button" role="tab" id="tabM" aria-controls="secM">Meridiana</button>
 </div>
 <section class="sec" id="secS" role="tabpanel" aria-labelledby="tabS">
 <nav class="pick" aria-label="Scegli l'orologio">
@@ -137,12 +143,19 @@ html.widget body:hover #wbar { opacity: 1; }
   <p class="hint" id="c-hint"></p>
 </div>
 </section>
+<section class="sec" id="secM" role="tabpanel" aria-labelledby="tabM" hidden>
+<iframe id="meriFrame" title="Meridiana: il sole, le ore e il cielo di oggi"></iframe>
+</section>
 <script>
 {
   const pick = (sec) => {
     document.body.dataset.sec = sec;
     document.getElementById("secS").hidden = sec !== "sub";
     document.getElementById("secC").hidden = sec !== "crono";
+    document.getElementById("secM").hidden = sec !== "meri";
+    document.getElementById("tabM").setAttribute("aria-selected", sec === "meri");
+    const mf = document.getElementById("meriFrame");
+    if (sec === "meri" && !mf.getAttribute("src")) mf.setAttribute("src", "meridiana.html");   // load it only when first opened
     document.getElementById("tabS").setAttribute("aria-selected", sec === "sub");
     document.getElementById("tabC").setAttribute("aria-selected", sec === "crono");
     try { localStorage.setItem("cassetto-sec", sec); } catch (e) {}
@@ -151,7 +164,8 @@ html.widget body:hover #wbar { opacity: 1; }
   let start = "sub"; try { start = localStorage.getItem("cassetto-sec") || "sub"; } catch (e) {}
   document.getElementById("tabS").onclick = () => pick("sub");
   document.getElementById("tabC").onclick = () => pick("crono");
-  pick(start === "crono" ? "crono" : "sub");
+  document.getElementById("tabM").onclick = () => pick("meri");
+  pick(start === "crono" || start === "meri" ? start : "sub");
   // "Solo orologio": hide everything but the watch
   let wakeT = 0;
   const setSolo = (on) => {

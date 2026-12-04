@@ -1,0 +1,615 @@
+<title>Meridiana</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a brass astronomical dial on the left, a wall of curiosity cards on the right; one deliberate night look. */
+:root {
+  --night: #0e1322;
+  --enamel: #161e35;
+  --card: #141b2f;
+  --line: #27304c;
+  --ink: #ebe6d6;
+  --mute: #8f95ab;
+  --brass: #d0ab62;
+  --brass-dim: #8a7145;
+  --sky: #4d74b3;
+  --f-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --f-body: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { min-height: 100%; }
+body {
+  background: radial-gradient(1200px 700px at 20% -10%, #1a2442 0%, var(--night) 60%) fixed, var(--night);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 28px;
+}
+.is-app body { padding-top: 38px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; justify-content: space-between; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 26px; letter-spacing: .14em; margin: 0; color: var(--brass); }
+.today { color: var(--mute); font-size: 14px; }
+.today b { color: var(--ink); font-weight: 500; }
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+label.city { display: flex; gap: 8px; align-items: center; color: var(--mute); font-size: 13px; }
+select, .btn {
+  font: 500 13px var(--f-body); color: var(--ink); background: var(--enamel);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px;
+}
+.btn { cursor: pointer; }
+.btn:hover, select:hover { border-color: var(--brass-dim); }
+.btn.primary { background: var(--brass); color: #1a1408; border-color: var(--brass); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+main { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+.dialcol { display: grid; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 900px) { .dialcol { position: static; } }
+.dialbox { width: 100%; max-width: 440px; aspect-ratio: 1; margin: 0 auto; }
+#dial { width: 100%; height: 100%; display: block; }
+.digital { text-align: center; font-family: var(--f-data); font-size: 34px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.digital small { font-size: 15px; color: var(--mute); margin-left: 6px; }
+.legend { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--mute); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+.fact {
+  border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--card);
+  display: grid; gap: 6px;
+}
+.fact .eyebrow { font: 600 11px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.fact p { margin: 0; min-height: 3em; }
+.fact .nav { display: flex; justify-content: space-between; align-items: center; color: var(--mute); font-size: 12px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px 15px; display: grid; gap: 6px; align-content: start; min-width: 0;
+}
+.card h2 { margin: 0; font: 600 11px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.card .v { font-family: var(--f-data); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.2; overflow-wrap: anywhere; }
+.card .v.roman { font-family: var(--f-display); font-weight: 700; letter-spacing: .06em; font-size: 24px; color: var(--brass); }
+.card .sub { font-family: var(--f-data); font-size: 12.5px; color: var(--brass); font-variant-numeric: tabular-nums; }
+.card .note { color: var(--mute); font-size: 13px; }
+.card.wide { grid-column: 1 / -1; }
+
+.bars { display: grid; gap: 8px; margin-top: 4px; }
+.bar { display: grid; grid-template-columns: 90px 1fr 64px; gap: 10px; align-items: center; font-size: 13px; }
+.bar span:last-child { font-family: var(--f-data); text-align: right; font-variant-numeric: tabular-nums; }
+.track { height: 8px; border-radius: 4px; background: var(--enamel); border: 1px solid var(--line); overflow: hidden; }
+.track > div { height: 100%; background: linear-gradient(90deg, var(--brass-dim), var(--brass)); width: 0; }
+
+.binary { display: flex; gap: 18px; margin-top: 4px; }
+.binary .col { display: grid; gap: 5px; justify-items: center; }
+.binary .dots { display: grid; grid-auto-flow: column; gap: 5px; }
+.binary .dots span { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--brass-dim); }
+.binary .dots span.on { background: var(--brass); border-color: var(--brass); box-shadow: 0 0 8px rgba(208,171,98,.5); }
+.binary .lbl { font: 500 11px var(--f-data); color: var(--mute); }
+
+.zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; margin-top: 4px; }
+.zone { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.zone b { font-weight: 500; }
+.zone .t { font-family: var(--f-data); font-size: 18px; font-variant-numeric: tabular-nums; }
+.zone .o { grid-column: 1 / -1; color: var(--mute); font-size: 12px; }
+.zone .o em { font-style: normal; color: var(--brass); }
+
+footer { color: var(--mute); font-size: 12px; text-align: center; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>MERIDIANA</h1>
+      <div class="today" id="today"></div>
+    </div>
+    <div class="tools">
+      <label class="city" for="city">Città
+        <select id="city"></select>
+      </label>
+      <button class="btn primary" id="install" type="button" hidden>Installa come app</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="dialcol" aria-label="Quadrante">
+      <div class="dialbox"><canvas id="dial" role="img" aria-label="Orologio analogico con anello delle 24 ore, giorno e notte e fase lunare"></canvas></div>
+      <div class="digital" id="digital">--:--:--</div>
+      <div class="legend">
+        <span><i style="background:var(--sky)"></i>giorno sull'anello delle 24 ore</span>
+        <span><i style="background:var(--brass)"></i>il Sole adesso</span>
+      </div>
+      <div class="fact" aria-live="polite">
+        <div class="eyebrow">Lo sapevi</div>
+        <p id="fact"></p>
+        <div class="nav"><span id="factn"></span><button class="btn" id="nextfact" type="button">Un'altra</button></div>
+      </div>
+    </section>
+
+    <section class="cards" aria-label="Curiosità">
+      <article class="card">
+        <h2>Ora decimale francese</h2>
+        <div class="v" id="dec">-</div>
+        <div class="note">Nel 1793 la Rivoluzione divise il giorno in 10 ore da 100 minuti da 100 secondi. Durò meno di due anni.</div>
+      </article>
+      <article class="card">
+        <h2>Ora Internet Swatch</h2>
+        <div class="v" id="beat">-</div>
+        <div class="note">1000 «beat» al giorno, uguali in tutto il mondo, contati dal meridiano di Biel in Svizzera (1998).</div>
+      </article>
+      <article class="card">
+        <h2>Ora all'italiana</h2>
+        <div class="v" id="ita">-</div>
+        <div class="sub" id="itasub"></div>
+        <div class="note">Fino all'Ottocento in Italia le ore si contavano dal tramonto: lo si legge ancora su molte meridiane.</div>
+      </article>
+      <article class="card">
+        <h2>In numeri romani</h2>
+        <div class="v roman" id="rom">-</div>
+        <div class="note">I Romani non avevano lo zero: per la mezzanotte si usa «N», da nulla.</div>
+      </article>
+      <article class="card">
+        <h2>Ora siderale locale</h2>
+        <div class="v" id="sid">-</div>
+        <div class="note">L'ora delle stelle. Un giorno siderale dura 23 h 56 min 4 s, così le stelle sorgono 4 minuti prima ogni notte.</div>
+      </article>
+      <article class="card">
+        <h2>Ora su Marte</h2>
+        <div class="v" id="mars">-</div>
+        <div class="sub" id="marssub"></div>
+        <div class="note">Ora coordinata di Marte al meridiano zero. Un sol dura 24 h 39 min 35 s.</div>
+      </article>
+      <article class="card">
+        <h2>Tempo Unix</h2>
+        <div class="v" id="unix">-</div>
+        <div class="sub" id="unixsub"></div>
+        <div class="note">I secondi passati dal 1° gennaio 1970 a mezzanotte UTC: è così che i computer contano il tempo.</div>
+      </article>
+      <article class="card">
+        <h2>Orologio binario</h2>
+        <div class="binary" id="bin"></div>
+        <div class="note">Ore, minuti e secondi in bit: ogni pallino acceso vale 32, 16, 8, 4, 2, 1 da sinistra.</div>
+      </article>
+      <article class="card">
+        <h2>Da mezzanotte hai viaggiato</h2>
+        <div class="v" id="spin">-</div>
+        <div class="sub" id="orbit"></div>
+        <div class="note" id="spinnote">Con la rotazione terrestre, alla latitudine della città scelta.</div>
+      </article>
+      <article class="card">
+        <h2>Da mezzanotte il tuo cuore</h2>
+        <div class="v" id="heart">-</div>
+        <div class="sub" id="breath"></div>
+        <div class="note">Stima a 70 battiti e 15 respiri al minuto, la media di un adulto a riposo.</div>
+      </article>
+      <article class="card">
+        <h2>Sole e Luna oggi</h2>
+        <div class="v" id="sun">-</div>
+        <div class="sub" id="sunsub"></div>
+        <div class="note" id="moon"></div>
+      </article>
+      <article class="card wide">
+        <h2>Quanto è passato</h2>
+        <div class="bars" id="bars"></div>
+      </article>
+      <article class="card wide">
+        <h2>Fusi orari strani</h2>
+        <div class="zones" id="zones"></div>
+      </article>
+    </section>
+  </main>
+  <footer>Le ore di Sole, Luna, stelle e Marte sono calcolate con formule astronomiche semplificate: l'errore è di pochi minuti.</footer>
+</div>
+
+<script id="core">
+const MS_DAY = 86400000;
+const rad = (d) => d * Math.PI / 180;
+const deg = (r) => r * 180 / Math.PI;
+const mod = (a, n) => ((a % n) + n) % n;
+const pad = (n, w = 2) => String(Math.floor(n)).padStart(w, "0");
+const julian = (ms) => ms / MS_DAY + 2440587.5;
+const fromJulian = (j) => (j - 2440587.5) * MS_DAY;
+
+// Sunrise equation (about one minute of error at mid latitudes)
+function sunTimes(ms, lat, lon) {
+  const n = Math.round(julian(ms) - 2451545 + 0.0008);
+  const jStar = n - lon / 360;
+  const M = mod(357.5291 + 0.98560028 * jStar, 360);
+  const C = 1.9148 * Math.sin(rad(M)) + 0.02 * Math.sin(rad(2 * M)) + 0.0003 * Math.sin(rad(3 * M));
+  const L = mod(M + C + 180 + 102.9372, 360);
+  const jTransit = 2451545 + jStar + 0.0053 * Math.sin(rad(M)) - 0.0069 * Math.sin(rad(2 * L));
+  const sinD = Math.sin(rad(L)) * Math.sin(rad(23.4397));
+  const cosD = Math.cos(Math.asin(sinD));
+  const cosW = (Math.sin(rad(-0.833)) - Math.sin(rad(lat)) * sinD) / (Math.cos(rad(lat)) * cosD);
+  if (cosW > 1 || cosW < -1) return null;
+  const w = deg(Math.acos(cosW));
+  return { rise: fromJulian(jTransit - w / 360), noon: fromJulian(jTransit), set: fromJulian(jTransit + w / 360) };
+}
+
+const localMidnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const dayFraction = (d) => (d.getTime() - localMidnight(d)) / (new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - localMidnight(d));
+
+function decimalTime(d) {
+  const t = dayFraction(d) * 100000;
+  return { h: Math.floor(t / 10000), m: Math.floor(t / 100) % 100, s: Math.floor(t) % 100 };
+}
+function swatchBeat(ms) { return mod((ms + 3600000) / 86400, 1000); }
+
+function siderealLST(ms, lon) {
+  const D = julian(ms) - 2451545;
+  return mod(18.697374558 + 24.06570982441908 * D + lon / 15, 24);
+}
+function marsTime(ms) {
+  const jdTT = julian(ms) + 69.184 / 86400;
+  const msd = (jdTT - 2405522.0028779) / 1.0274912517;
+  return { sol: Math.floor(msd), hours: mod(msd, 1) * 24 };
+}
+function moonFrac(ms) { return mod((julian(ms) - 2451550.1) / 29.530588853, 1); }
+function moonName(f) {
+  const names = ["Luna nuova", "Luna crescente", "Primo quarto", "Gibbosa crescente", "Luna piena", "Gibbosa calante", "Ultimo quarto", "Luna calante"];
+  return names[Math.round(f * 8) % 8];
+}
+function roman(n) {
+  if (n === 0) return "N";
+  const map = [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let s = "";
+  for (const [v, r] of map) while (n >= v) { s += r; n -= v; }
+  return s;
+}
+function hms(h) { const t = Math.round(mod(h, 24) * 3600); return pad(t / 3600) + ":" + pad(t / 60 % 60) + ":" + pad(t % 60); }
+
+function progress(d) {
+  const y = d.getFullYear(), m = d.getMonth();
+  const now = d.getTime();
+  const span = (a, b) => (now - a) / (b - a);
+  const dow = (d.getDay() + 6) % 7;
+  const weekStart = new Date(y, m, d.getDate() - dow).getTime();
+  const weekEnd = new Date(y, m, d.getDate() - dow + 7).getTime();
+  return {
+    giorno: dayFraction(d),
+    settimana: span(weekStart, weekEnd),
+    mese: span(new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()),
+    anno: span(new Date(y, 0, 1).getTime(), new Date(y + 1, 0, 1).getTime()),
+    decennio: span(new Date(y - (y % 10), 0, 1).getTime(), new Date(y - (y % 10) + 10, 0, 1).getTime()),
+    secolo: span(new Date(2001, 0, 1).getTime(), new Date(2101, 0, 1).getTime()),
+  };
+}
+function dayOfYear(d) { return Math.round((localMidnight(d) - new Date(d.getFullYear(), 0, 1).getTime()) / MS_DAY) + 1; }
+</script>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const CITIES = [
+    ["Milano", 45.464, 9.19], ["Torino", 45.07, 7.686], ["Venezia", 45.438, 12.327], ["Trieste", 45.649, 13.777],
+    ["Bologna", 44.494, 11.343], ["Firenze", 43.769, 11.256], ["Roma", 41.903, 12.496], ["Napoli", 40.852, 14.268],
+    ["Bari", 41.117, 16.872], ["Cagliari", 39.223, 9.121], ["Palermo", 38.116, 13.361],
+  ];
+  const ZONES = [
+    ["Kiritimati", "Pacific/Kiritimati", "UTC+14, il primo posto dove arriva il nuovo giorno"],
+    ["Isole Chatham", "Pacific/Chatham", "UTC+12:45, un quarto d'ora fuori dal coro"],
+    ["Eucla", "Australia/Eucla", "UTC+8:45, usato da circa 200 persone"],
+    ["Kathmandu", "Asia/Kathmandu", "UTC+5:45, il Nepal sta 15 minuti avanti all'India"],
+    ["Nuova Delhi", "Asia/Kolkata", "UTC+5:30, un solo fuso per tutta l'India"],
+    ["Pechino", "Asia/Shanghai", "UTC+8, un solo fuso per una Cina larga cinque"],
+    ["St. John's", "America/St_Johns", "UTC−3:30, Terranova in Canada"],
+    ["Isole Baker", "Etc/GMT+12", "UTC−12, l'ultimo posto dove finisce il giorno"],
+  ];
+  const FACTS = [
+    "Il secondo è definito come 9.192.631.770 oscillazioni della radiazione dell'atomo di cesio 133.",
+    "Sui quadranti con i numeri romani il 4 è quasi sempre scritto IIII invece di IV, anche su questo.",
+    "Dal 1972 sono stati aggiunti 27 secondi intercalari per stare al passo con la rotazione della Terra. Nel 2022 si è deciso di abolirli entro il 2035.",
+    "Il giorno si allunga lentamente: la Luna frena la rotazione terrestre di circa 2 millisecondi ogni secolo.",
+    "In Italia l'ora legale fu introdotta la prima volta nel 1916, durante la Prima guerra mondiale, per risparmiare carbone.",
+    "La Francia, con i territori d'oltremare, ha 12 fusi orari: più di qualsiasi altro paese.",
+    "Il 19 gennaio 2038 alle 03:14:07 UTC il tempo Unix supererà il numero più grande che sta in 32 bit: è il «problema del 2038».",
+    "Il tempo decimale francese fu reso obbligatorio nel 1794 e abbandonato già nel 1795: nessuno voleva buttare i propri orologi.",
+    "L'ora di Greenwich diventò lo standard mondiale con la conferenza di Washington del 1884.",
+    "Prima delle ferrovie ogni città aveva la sua ora, regolata sul mezzogiorno locale: tra Torino e Venezia c'erano circa 18 minuti di differenza.",
+    "Un anno tropicale dura circa 365 giorni, 5 ore, 48 minuti e 45 secondi: per questo serve l'anno bisestile, ma non negli anni secolari non divisibili per 400.",
+    "Gli orologi atomici più precisi di oggi sbaglierebbero di meno di un secondo in tutta l'età dell'universo.",
+  ];
+
+  let cityIdx = 0;
+  try { const s = localStorage.getItem("meridiana-citta"); if (s !== null && CITIES[+s]) cityIdx = +s; } catch (e) {}
+  const sel = $("city");
+  CITIES.forEach(([n], i) => { const o = document.createElement("option"); o.value = i; o.textContent = n; sel.appendChild(o); });
+  sel.value = cityIdx;
+  sel.onchange = () => { cityIdx = +sel.value; try { localStorage.setItem("meridiana-citta", cityIdx); } catch (e) {} sunCache = null; tickSlow(); };
+
+  let factIdx = Math.floor(Math.random() * FACTS.length);
+  function showFact() { $("fact").textContent = FACTS[factIdx]; $("factn").textContent = (factIdx + 1) + " di " + FACTS.length; }
+  $("nextfact").onclick = () => { factIdx = (factIdx + 1) % FACTS.length; showFact(); };
+  showFact();
+  setInterval(() => { factIdx = (factIdx + 1) % FACTS.length; showFact(); }, 30000);
+
+  // Sun cache for the current day and city
+  let sunCache = null;
+  function sun(d) {
+    const key = cityIdx + ":" + localMidnight(d);
+    if (sunCache && sunCache.key === key) return sunCache;
+    const [, lat, lon] = CITIES[cityIdx];
+    const noonish = localMidnight(d) + MS_DAY / 2;
+    sunCache = { key, today: sunTimes(noonish, lat, lon), yesterday: sunTimes(noonish - MS_DAY, lat, lon) };
+    return sunCache;
+  }
+  const clock = (ms) => { const x = new Date(ms); return pad(x.getHours()) + ":" + pad(x.getMinutes()); };
+  const fmt = (n, dg = 0) => n.toLocaleString("it-IT", { minimumFractionDigits: dg, maximumFractionDigits: dg });
+
+  // Binary dots
+  const bin = $("bin");
+  const binCols = [["ore", 5], ["min", 6], ["sec", 6]].map(([lbl, bits]) => {
+    const col = document.createElement("div"); col.className = "col";
+    const dots = document.createElement("div"); dots.className = "dots";
+    const spans = [];
+    for (let i = 0; i < bits; i++) { const s = document.createElement("span"); dots.appendChild(s); spans.push(s); }
+    const l = document.createElement("div"); l.className = "lbl";
+    col.append(dots, l); bin.appendChild(col);
+    return { spans, l, lbl };
+  });
+
+  // Progress bars
+  const BAR_NAMES = ["giorno", "settimana", "mese", "anno", "decennio", "secolo"];
+  const bars = {};
+  BAR_NAMES.forEach((n) => {
+    const row = document.createElement("div"); row.className = "bar";
+    const a = document.createElement("span"); a.textContent = n[0].toUpperCase() + n.slice(1);
+    const t = document.createElement("div"); t.className = "track"; const f = document.createElement("div"); t.appendChild(f);
+    const v = document.createElement("span");
+    row.append(a, t, v); $("bars").appendChild(row);
+    bars[n] = { f, v };
+  });
+
+  // Zones
+  const zoneEls = ZONES.map(([name, tz, note]) => {
+    const z = document.createElement("div"); z.className = "zone";
+    const b = document.createElement("b"); b.textContent = name;
+    const t = document.createElement("span"); t.className = "t";
+    const o = document.createElement("span"); o.className = "o";
+    z.append(b, t, o); $("zones").appendChild(z);
+    let f, fd;
+    try {
+      f = new Intl.DateTimeFormat("it-IT", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false });
+      fd = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+    } catch (e) { f = null; }
+    return { t, o, f, fd, note };
+  });
+  const localYmd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+
+  function tickFast() {
+    const d = new Date(), ms = d.getTime();
+    $("digital").innerHTML = "";
+    $("digital").append(pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()));
+    const dt = decimalTime(d);
+    $("dec").textContent = dt.h + ":" + pad(dt.m) + ":" + pad(dt.s);
+    $("beat").textContent = "@" + swatchBeat(ms).toFixed(2).padStart(6, "0");
+    $("unix").textContent = fmt(Math.floor(ms / 1000));
+    const h = d.getHours(), mi = d.getMinutes(), se = d.getSeconds();
+    $("rom").textContent = roman(h) + " · " + roman(mi) + " · " + roman(se);
+    [h, mi, se].forEach((val, k) => {
+      const c = binCols[k];
+      c.spans.forEach((s, i) => s.classList.toggle("on", (val >> (c.spans.length - 1 - i)) & 1));
+      c.l.textContent = c.lbl + " " + pad(val);
+    });
+    const [, lat, lon] = CITIES[cityIdx];
+    $("sid").textContent = hms(siderealLST(ms, lon));
+    const mt = marsTime(ms);
+    $("mars").textContent = hms(mt.hours);
+    $("marssub").textContent = "sol n° " + fmt(mt.sol) + " dal 1873";
+    const sinceMid = (ms - localMidnight(d)) / 1000;
+    const spinKmh = 1674.4 * Math.cos(rad(lat));
+    $("spin").textContent = fmt(spinKmh * sinceMid / 3600) + " km";
+    $("orbit").textContent = "e " + fmt(29.78 * sinceMid) + " km attorno al Sole";
+    $("spinnote").textContent = "Con la rotazione terrestre a " + fmt(spinKmh) + " km/h, alla latitudine di " + CITIES[cityIdx][0] + ".";
+    $("heart").textContent = fmt(sinceMid / 60 * 70) + " battiti";
+    $("breath").textContent = "e circa " + fmt(sinceMid / 60 * 15) + " respiri";
+    const p = progress(d);
+    BAR_NAMES.forEach((n) => { const pct = Math.max(0, Math.min(1, p[n])) * 100; bars[n].f.style.width = pct.toFixed(3) + "%"; bars[n].v.textContent = pct.toFixed(n === "secolo" || n === "decennio" ? 4 : 2) + "%"; });
+    const s = sun(d);
+    if (s.today) {
+      const lastSet = ms >= s.today.set ? s.today.set : (s.yesterday ? s.yesterday.set : null);
+      if (lastSet) {
+        const hrs = (ms - lastSet) / 3600000;
+        $("ita").textContent = roman(Math.floor(hrs) + 1) + " ora";
+        $("itasub").textContent = "passate " + Math.floor(hrs) + " h " + pad((hrs % 1) * 60) + " min dal tramonto delle " + clock(lastSet);
+      }
+    }
+  }
+
+  function tickSlow() {
+    const d = new Date(), ms = d.getTime();
+    const dateStr = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("today").textContent = "";
+    const b = document.createElement("b"); b.textContent = dateStr;
+    $("today").append(b, " · giorno " + dayOfYear(d) + " dell'anno");
+    const unixNext = Math.ceil(ms / 1e11) * 1e11;
+    const left = unixNext - ms;
+    $("unixsub").textContent = "quota " + fmt(unixNext / 1000) + " tra " + Math.floor(left / MS_DAY) + " g " + pad(left / 3600000 % 24) + " h";
+    const s = sun(d);
+    if (s.today) {
+      $("sun").textContent = clock(s.today.rise) + " → " + clock(s.today.set);
+      const len = (s.today.set - s.today.rise) / 60000;
+      $("sunsub").textContent = "luce per " + Math.floor(len / 60) + " h " + pad(len % 60) + " min · mezzogiorno vero alle " + clock(s.today.noon);
+    }
+    const f = moonFrac(ms);
+    $("moon").textContent = moonName(f) + ", " + Math.round(f * 29.53) + "° giorno del ciclo lunare. Alba e tramonto per " + CITIES[cityIdx][0] + ".";
+    const ly = localYmd(d);
+    zoneEls.forEach((z) => {
+      if (!z.f) { z.t.textContent = "-"; z.o.textContent = z.note; return; }
+      z.t.textContent = z.f.format(d);
+      const zy = z.fd.format(d);
+      z.o.textContent = z.note + " ";
+      if (zy !== ly) { const em = document.createElement("em"); em.textContent = zy > ly ? "· già domani" : "· ancora ieri"; z.o.appendChild(em); }
+    });
+  }
+
+  // Dial
+  const cv = $("dial"), ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let cssSize = 0;
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    cssSize = Math.max(200, Math.floor(r.width));
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = cssSize * dpr; cv.height = cssSize * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(cv);
+  resize();
+
+  const css = getComputedStyle(document.documentElement);
+  const C = (n) => css.getPropertyValue(n).trim();
+
+  function hand(c, angle, len, back, width, color) {
+    c.save(); c.rotate(angle);
+    c.strokeStyle = color; c.lineWidth = width; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, back); c.lineTo(0, -len); c.stroke();
+    c.restore();
+  }
+
+  function drawDial(c, size, d, simple) {
+    const R = size / 2;
+    c.clearRect(0, 0, size, size);
+    c.save(); c.translate(R, R);
+    const brass = C("--brass"), dim = C("--brass-dim"), enamel = C("--enamel"), ink = C("--ink"), sky = C("--sky"), night = C("--night");
+    // Bezel
+    const g = c.createLinearGradient(-R, -R, R, R);
+    g.addColorStop(0, "#f0d79a"); g.addColorStop(.45, brass); g.addColorStop(1, "#6e5631");
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * .98, 0, Math.PI * 2); c.fill();
+    // 24h ring
+    const r1 = R * .93, r2 = R * .80;
+    c.fillStyle = night; c.beginPath(); c.arc(0, 0, r1, 0, Math.PI * 2); c.fill();
+    const toA = (hours) => hours / 24 * Math.PI * 2 + Math.PI / 2; // midnight at bottom, noon at top
+    const s = sun(d);
+    if (s.today && !simple) {
+      const hOf = (ms) => (ms - localMidnight(d)) / 3600000;
+      c.fillStyle = sky; c.globalAlpha = .55;
+      c.beginPath(); c.arc(0, 0, r1, toA(hOf(s.today.rise)), toA(hOf(s.today.set))); c.arc(0, 0, r2, toA(hOf(s.today.set)), toA(hOf(s.today.rise)), true); c.closePath(); c.fill();
+      c.globalAlpha = 1;
+    }
+    if (!simple) {
+      c.fillStyle = ink; c.font = "600 " + Math.round(R * .045) + "px " + C("--f-data"); c.textAlign = "center"; c.textBaseline = "middle";
+      for (let h = 0; h < 24; h += 1) {
+        const a = toA(h), rr = (r1 + r2) / 2;
+        if (h % 3 === 0) c.fillText(String(h), Math.cos(a) * rr, Math.sin(a) * rr);
+        else { c.fillStyle = dim; c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, R * .008, 0, 7); c.fill(); c.fillStyle = ink; }
+      }
+      const hn = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+      const a = toA(hn), rr = (r1 + r2) / 2;
+      const sg = c.createRadialGradient(Math.cos(a) * rr, Math.sin(a) * rr, 0, Math.cos(a) * rr, Math.sin(a) * rr, R * .06);
+      sg.addColorStop(0, "#fff1c2"); sg.addColorStop(.5, brass); sg.addColorStop(1, "rgba(208,171,98,0)");
+      c.fillStyle = sg; c.beginPath(); c.arc(Math.cos(a) * rr, Math.sin(a) * rr, R * .06, 0, 7); c.fill();
+    }
+    // Face
+    const fr = simple ? R * .90 : r2 - R * .015;
+    const fg = c.createRadialGradient(0, -fr * .3, fr * .1, 0, 0, fr);
+    fg.addColorStop(0, "#22305a"); fg.addColorStop(1, enamel);
+    c.fillStyle = fg; c.beginPath(); c.arc(0, 0, fr, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = dim; c.lineWidth = Math.max(1, R * .006); c.stroke();
+    // Minute ticks
+    for (let i = 0; i < 60; i++) {
+      const a = i / 60 * Math.PI * 2;
+      const big = i % 5 === 0;
+      c.strokeStyle = big ? brass : dim; c.lineWidth = big ? R * .012 : R * .005;
+      c.beginPath();
+      c.moveTo(Math.sin(a) * fr * .96, -Math.cos(a) * fr * .96);
+      c.lineTo(Math.sin(a) * fr * (big ? .88 : .92), -Math.cos(a) * fr * (big ? .88 : .92));
+      c.stroke();
+    }
+    // Numerals
+    if (!simple) {
+      const NUM = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+      c.fillStyle = brass; c.font = "700 " + Math.round(R * .085) + "px " + C("--f-display");
+      c.textAlign = "center"; c.textBaseline = "middle";
+      NUM.forEach((t, i) => {
+        const a = i / 12 * Math.PI * 2;
+        c.save(); c.translate(Math.sin(a) * fr * .74, -Math.cos(a) * fr * .74); c.rotate(a); c.fillText(t, 0, 0); c.restore();
+      });
+      // Moon sub-dial
+      const my = fr * .38, mr = fr * .14;
+      c.fillStyle = night; c.beginPath(); c.arc(0, my, mr, 0, 7); c.fill();
+      c.strokeStyle = dim; c.lineWidth = 1; c.stroke();
+      drawMoon(c, 0, my, mr * .78, moonFrac(d.getTime()), ink, night);
+      c.fillStyle = C("--mute"); c.font = "500 " + Math.round(R * .036) + "px " + C("--f-body");
+      c.fillText(CITIES[cityIdx][0].toUpperCase(), 0, -fr * .36);
+    }
+    // Hands
+    const sec = d.getSeconds() + (simple || reduce.matches ? 0 : d.getMilliseconds() / 1000);
+    const min = d.getMinutes() + sec / 60;
+    const hr = (d.getHours() % 12) + min / 60;
+    hand(c, hr / 12 * Math.PI * 2, fr * .5, fr * .1, R * (simple ? .07 : .035), ink);
+    hand(c, min / 60 * Math.PI * 2, fr * .78, fr * .12, R * (simple ? .05 : .024), ink);
+    if (!simple) hand(c, sec / 60 * Math.PI * 2, fr * .86, fr * .2, R * .009, brass);
+    c.fillStyle = brass; c.beginPath(); c.arc(0, 0, R * (simple ? .06 : .03), 0, 7); c.fill();
+    c.restore();
+  }
+
+  function drawMoon(c, x, y, r, f, light, dark) {
+    c.save();
+    c.fillStyle = dark; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    c.fillStyle = light;
+    const k = Math.cos(f * Math.PI * 2); // 1 new, -1 full
+    const waxing = f < .5;
+    c.beginPath();
+    c.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !waxing);
+    c.ellipse(x, y, Math.abs(k) * r, r, 0, Math.PI / 2, -Math.PI / 2, (k > 0) === waxing ? true : false);
+    c.closePath(); c.fill();
+    c.restore();
+  }
+
+  let lastSlow = 0, lastFast = 0;
+  function frame() {
+    const d = new Date();
+    drawDial(ctx, cssSize, d, false);
+    const now = d.getTime();
+    if (now - lastFast > 120) { lastFast = now; tickFast(); }
+    if (now - lastSlow > 15000) { lastSlow = now; tickSlow(); }
+    requestAnimationFrame(frame);
+  }
+  tickSlow(); tickFast();
+  requestAnimationFrame(frame);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawDial(ctx, cssSize, new Date(), false));
+
+  // Desktop app
+  let desktop = null, lastIconMin = -1;
+  function drawIcon() {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const x = c.getContext("2d");
+    x.fillStyle = C("--night");
+    x.beginPath(); x.roundRect(8, 8, 240, 240, 54); x.fill();
+    x.save(); x.translate(28, 28); drawDial(x, 200, new Date(), true); x.restore();
+    return c.toDataURL("image/png");
+  }
+  function updateIcon() {
+    if (!desktop) return;
+    const m = new Date().getMinutes();
+    if (m === lastIconMin) return;
+    lastIconMin = m;
+    desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+  }
+  async function initDesktop() {
+    return;   // inside the Cassetto degli Orologi the host page owns the window and the dock icon
+    const d = null;
+    if (d && d.window) {
+      desktop = d;
+      document.documentElement.classList.add("is-app");
+      updateIcon();
+      setInterval(updateIcon, 5000);
+      await d.window.setOptions({ titleBarStyle: "hiddenInset", dragHeight: 28, width: 1180, height: 800, minWidth: 420, minHeight: 560 }).catch(() => {});
+      return;
+    }
+    if (d && d.install && (await d.install.state().catch(() => "unavailable")) === "available") {
+      const b = $("install"); b.hidden = false;
+      b.onclick = () => d.install.request().then((r) => { if (r === "installed") b.hidden = true; }).catch(() => {});
+    }
+  }
+  initDesktop().catch(() => {});
+})();
+</script>
