@@ -96,6 +96,7 @@ html.widget body:hover #wbar { opacity: 1; }
   <button type="button" data-m="scandaglio">Scandaglio</button>
   <button type="button" data-m="fondalenero">Fondale nero</button>
   <button type="button" data-m="fondaleblu">Fondale blu</button>
+  <button type="button" data-m="ancora">Ancora 300</button>
   <button type="button" data-m="mareacrono">Marea Crono</button>
   <button type="button" data-m="faro">Faro Marina</button>
   <span id="mnote"></span>
@@ -208,7 +209,8 @@ const MODELS = {
   safenero: { steps: 60, label: "Abisso 42 nero", note: "ghiera esterna che fa girare l'anello interno sotto il vetro · 60 scatti" },
   safeargento: { steps: 60, label: "Abisso 42 argento", note: "quadrante argentato · ghiera esterna e anello interno · 60 scatti" },
   scandaglio: { steps: 120, label: "Scandaglio", note: "ghiera in zaffiro bombato · data tra le 4 e le 5 · 50 braccia = 91 metri" },
-  t3500: { steps: 120, label: "Tridente 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · cinturino NATO nero · 120 scatti" },
+  t3500: { steps: 120, label: "Tridente 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
+  ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   faro: { steps: 60, label: "Faro Marina", note: "cassa a cuscino · ponte che blocca la corona · quadrante a sandwich · ghiera fissa", fixed: true },
   mareacrono: { steps: 120, label: "Marea Crono", note: "cronografo · 30 minuti alle 12, secondi alle 9, 12 ore alle 6 · pulsanti alle 2 e alle 4", chrono: true },
   marea: { steps: 120, label: "Marea 300", note: "acciaio · quadrante a onde · valvola dell'elio alle 10" },
@@ -218,7 +220,7 @@ const MODELS = {
   smeraldo: { steps: 120, label: "Smeraldo 300", note: "acciaio · ghiera in ceramica verde · quadrante verde soleil · lente sulla data · 120 scatti" },
 };
 let model = store.get("model", "abisso"); if (!MODELS[model]) model = "abisso";
-let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0 });
+let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0 });
 let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
@@ -1438,6 +1440,156 @@ function drawFondale(c, w, h, d, opts, blue) {
   c.restore();
 }
 
+// Ancora 300: a late-fifties diver. Black bezel with cream numerals, lyre lugs, matte black dial,
+// big 12-3-6-9 numerals, broad-arrow hour hand, cream "aged" lume, domed crystal, no date.
+function drawAncora(c, w, h, d, opts) {
+  const M = TRI.acciaio.metal;
+  const g = geom(w, h);
+  const { cx, cy, caseR, bzO, bzI, dial } = g;
+  const night = !opts.icon && lumeActive(d);
+  const lume = night ? "#b9f2a4" : "#e7d3a3";       // aged cream by day, a faint green glow at night
+  const ink = night ? "#2b3036" : "#e9dfc6";
+  c.clearRect(0, 0, w, h);
+  c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Dark brown vintage leather strap, cream stitching
+    const sw = caseR * .98;
+    const sg = c.createLinearGradient(-sw / 2, 0, sw / 2, 0);
+    sg.addColorStop(0, night ? "#120a06" : "#2b1a10"); sg.addColorStop(.5, night ? "#1d120b" : "#553522"); sg.addColorStop(1, night ? "#120a06" : "#2b1a10");
+    c.fillStyle = sg;
+    for (const s of [-1, 1]) { c.beginPath(); c.roundRect(-sw / 2, s > 0 ? caseR * .9 : -cy - 20, sw, cy + 20 - caseR * .9, sw * .06); c.fill(); }
+    c.strokeStyle = night ? "rgba(236,222,190,.12)" : "rgba(236,222,190,.5)"; c.setLineDash([caseR * .028, caseR * .02]); c.lineWidth = Math.max(1, caseR * .008);
+    for (const s of [-1, 1]) for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * sw * .42, s * caseR * 1.08); c.lineTo(sx * sw * .42, s * cy); c.stroke(); }
+    c.setLineDash([]);
+    // Twisted "lyre" lugs: a polished bevel sweeping out of the case
+    for (const s of [-1, 1]) for (const sx of [-1, 1]) {
+      c.fillStyle = metal(c, sx * caseR * .5, s * caseR * .6, sx * caseR * .85, s * caseR * 1.25, M);
+      c.beginPath();
+      c.moveTo(sx * caseR * .8, s * caseR * .5);
+      c.bezierCurveTo(sx * caseR * .86, s * caseR * .85, sx * caseR * .7, s * caseR * 1.0, sx * caseR * .66, s * caseR * 1.16);
+      c.lineTo(sx * caseR * .5, s * caseR * 1.16);
+      c.bezierCurveTo(sx * caseR * .52, s * caseR * .98, sx * caseR * .6, s * caseR * .86, sx * caseR * .52, s * caseR * .72);
+      c.closePath(); c.fill();
+      c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = Math.max(1, caseR * .01);
+      c.beginPath(); c.moveTo(sx * caseR * .72, s * caseR * .7); c.bezierCurveTo(sx * caseR * .74, s * caseR * .9, sx * caseR * .64, s * caseR * 1.02, sx * caseR * .6, s * caseR * 1.14); c.stroke();
+    }
+    // Small unguarded crown at 3, as on the early divers
+    c.fillStyle = metal(c, caseR * .95, -caseR * .12, caseR * 1.14, caseR * .12, M);
+    c.beginPath(); c.roundRect(caseR * .94, -caseR * .05, caseR * .08, caseR * .1, 2); c.fill();
+    c.beginPath(); c.roundRect(caseR * 1.0, -caseR * .1, caseR * .11, caseR * .2, caseR * .03); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 1;
+    for (let i = 1; i < 7; i++) { const yy = -caseR * .1 + i * caseR * .028; c.beginPath(); c.moveTo(caseR * 1.01, yy); c.lineTo(caseR * 1.1, yy); c.stroke(); }
+  }
+  // Round polished case
+  c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = caseR * .14; c.shadowOffsetY = caseR * .05;
+  c.fillStyle = metal(c, -caseR, -caseR, caseR, caseR, M);
+  c.beginPath(); c.arc(0, 0, caseR * .99, 0, TAU); c.fill();
+  c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  if (night) { c.restore(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(2,3,5,.8)"; c.fillRect(0, 0, w, h); c.globalCompositeOperation = "source-over"; c.save(); c.translate(cx, cy); }
+  // Rotating bezel: knurled steel edge, black aluminium insert faded a touch, cream markings
+  c.save(); c.rotate(bezelAngle());
+  c.fillStyle = night ? "#1b1d20" : metal(c, -bzO, -bzO, bzO, bzO, M);
+  c.beginPath(); c.arc(0, 0, bzO * 1.02, 0, TAU); c.fill();
+  c.fillStyle = "rgba(0,0,0,.35)";
+  for (let i = 0; i < 90; i++) { c.save(); c.rotate(i / 90 * TAU); c.fillRect(-caseR * .008, -bzO * 1.02, caseR * .016, caseR * .03); c.restore(); }
+  const ig = c.createRadialGradient(-bzO * .3, -bzO * .4, bzI * .5, 0, 0, bzO);
+  ig.addColorStop(0, night ? "#0c0d0f" : "#2a2b2e"); ig.addColorStop(1, night ? "#060607" : "#111214");
+  c.fillStyle = ig; c.beginPath(); c.arc(0, 0, bzO * .95, 0, TAU); c.arc(0, 0, bzI, 0, TAU, true); c.fill("evenodd");
+  const rNum = bzI + (bzO * .95 - bzI) * .5;
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "500 " + Math.round(caseR * .12) + "px 'Saira', sans-serif";
+  for (let m = 10; m < 60; m += 10) { c.save(); c.rotate(m / 60 * TAU); c.fillStyle = ink; c.fillText(String(m), 0, -rNum); c.restore(); }
+  for (let m = 1; m < 60; m++) {
+    if (m % 10 === 0) continue;
+    c.save(); c.rotate(m / 60 * TAU); c.fillStyle = ink;
+    if (m % 5 === 0) c.fillRect(-caseR * .012, -bzO * .93, caseR * .024, caseR * .09);
+    else if (m < 15) c.fillRect(-caseR * .005, -bzO * .93, caseR * .01, caseR * .05);
+    c.restore();
+  }
+  c.beginPath(); c.moveTo(-caseR * .075, -bzO * .935); c.lineTo(caseR * .075, -bzO * .935); c.lineTo(0, -bzO * .935 + caseR * .12); c.closePath(); c.fillStyle = ink; c.fill();
+  c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = caseR * .05; }
+  c.beginPath(); c.arc(0, -bzO * .935 + caseR * .04, caseR * .02, 0, TAU); c.fill(); c.shadowBlur = 0;
+  c.restore();
+  // Matte black dial with a thin railroad track
+  c.fillStyle = "#070708"; c.beginPath(); c.arc(0, 0, bzI, 0, TAU); c.fill();
+  const dg = c.createRadialGradient(-dial * .3, -dial * .4, dial * .05, 0, 0, dial);
+  dg.addColorStop(0, night ? "#060606" : "#1f1f20"); dg.addColorStop(1, night ? "#030303" : "#0b0b0c");
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, dial, 0, TAU); c.fill();
+  const trk = night ? "#20252a" : "#d9cfb8";
+  c.strokeStyle = trk; c.lineWidth = Math.max(1, dial * .006);
+  c.beginPath(); c.arc(0, 0, dial * .96, 0, TAU); c.stroke();
+  c.beginPath(); c.arc(0, 0, dial * .91, 0, TAU); c.stroke();
+  c.fillStyle = trk;
+  for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-dial * .004, -dial * .96, dial * .008, dial * .05); c.restore(); }
+  // Hour markers: big Arabic 12-3-6-9, long arrow-shaped batons elsewhere
+  const glow = () => { if (night) { c.shadowColor = lume; c.shadowBlur = dial * .06; } };
+  c.fillStyle = lume; glow();
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "700 " + Math.round(dial * .23) + "px 'Saira Semi Condensed', sans-serif";
+  const NUM = { 0: "12", 3: "3", 6: "6", 9: "9" };
+  for (let i = 0; i < 12; i++) {
+    if (NUM[i] !== undefined) {
+      const a = i / 12 * TAU, r = i === 0 ? dial * .7 : dial * .72;
+      c.fillText(NUM[i], Math.sin(a) * r, -Math.cos(a) * r + dial * .01);
+    } else {
+      c.save(); c.rotate(i / 12 * TAU);
+      c.beginPath(); c.moveTo(-dial * .045, -dial * .89); c.lineTo(dial * .045, -dial * .89); c.lineTo(dial * .03, -dial * .66); c.lineTo(0, -dial * .62); c.lineTo(-dial * .03, -dial * .66); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+  c.shadowBlur = 0;
+  if (!night && !opts.icon) {
+    c.fillStyle = "#e9dfc6"; c.textAlign = "center";
+    c.font = "700 " + Math.round(dial * .095) + "px 'Libre Caslon Text', Georgia, serif";
+    c.fillText("ANCORA", 0, -dial * .4);
+    c.font = "500 " + Math.round(dial * .045) + "px 'Saira', sans-serif";
+    c.fillText("AUTOMATICO", 0, -dial * .31);
+    c.font = "600 " + Math.round(dial * .055) + "px 'Saira Semi Condensed', sans-serif";
+    c.fillText("PROFONDITÀ 300", 0, dial * .35);
+  }
+  // Hands
+  const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / 167) / 6;
+  const min = d.getMinutes() + d.getSeconds() / 60;
+  const hr = (d.getHours() % 12) + min / 60;
+  const frameC = night ? "#1c2228" : metal(c, -dial * .06, 0, dial * .06, 0, M);
+  // Broad arrow hour hand
+  c.save(); c.rotate(hr / 12 * TAU);
+  c.fillStyle = frameC;
+  c.beginPath(); c.moveTo(-dial * .025, dial * .08); c.lineTo(-dial * .025, -dial * .3); c.lineTo(-dial * .1, -dial * .32); c.lineTo(0, -dial * .55); c.lineTo(dial * .1, -dial * .32); c.lineTo(dial * .025, -dial * .3); c.lineTo(dial * .025, dial * .08); c.closePath(); c.fill();
+  c.fillStyle = lume; glow();
+  c.beginPath(); c.moveTo(-dial * .07, -dial * .335); c.lineTo(0, -dial * .51); c.lineTo(dial * .07, -dial * .335); c.closePath(); c.fill();
+  c.fillRect(-dial * .012, -dial * .3, dial * .024, dial * .2);
+  c.shadowBlur = 0; c.restore();
+  // Straight sword minute hand
+  c.save(); c.rotate(min / 60 * TAU);
+  c.fillStyle = frameC;
+  c.beginPath(); c.moveTo(-dial * .032, dial * .1); c.lineTo(-dial * .036, -dial * .78); c.lineTo(0, -dial * .88); c.lineTo(dial * .036, -dial * .78); c.lineTo(dial * .032, dial * .1); c.closePath(); c.fill();
+  c.fillStyle = lume; glow();
+  c.beginPath(); c.moveTo(-dial * .018, -dial * .16); c.lineTo(-dial * .021, -dial * .77); c.lineTo(0, -dial * .84); c.lineTo(dial * .021, -dial * .77); c.lineTo(dial * .018, -dial * .16); c.closePath(); c.fill();
+  c.shadowBlur = 0; c.restore();
+  // Thin seconds hand with a lume triangle near the tip (21,600 vph: six jumps a second)
+  if (!opts.icon) {
+    c.save(); c.rotate(sec / 60 * TAU);
+    const sc = night ? "#2a3138" : "#e3e6e8";
+    c.strokeStyle = sc; c.lineWidth = dial * .011; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, dial * .2); c.lineTo(0, -dial * .92); c.stroke();
+    c.fillStyle = lume; glow();
+    c.beginPath(); c.moveTo(-dial * .04, -dial * .66); c.lineTo(dial * .04, -dial * .66); c.lineTo(0, -dial * .78); c.closePath(); c.fill();
+    c.shadowBlur = 0; c.restore();
+  }
+  c.fillStyle = night ? "#20262c" : metal(c, -dial * .05, -dial * .05, dial * .05, dial * .05, M);
+  c.beginPath(); c.arc(0, 0, dial * .04, 0, TAU); c.fill();
+  // Domed crystal: a wide soft highlight and a rim reflection
+  if (!opts.icon && !night) {
+    const rg = c.createRadialGradient(-bzI * .35, -bzI * .45, bzI * .05, -bzI * .2, -bzI * .25, bzI * .9);
+    rg.addColorStop(0, "rgba(255,255,255,.16)"); rg.addColorStop(.5, "rgba(255,255,255,.04)"); rg.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, bzI, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = bzI * .02;
+    c.beginPath(); c.arc(0, 0, bzI * .96, Math.PI * 1.1, Math.PI * 1.45); c.stroke();
+  }
+  c.restore();
+}
+
 function drawFaro(c, w, h, d, opts) {
   const M = TRI.acciaio.metal;
   const BR = ["#d9dde1", "#a3a9af", "#c6cbd0", "#6c7278"];
@@ -1615,102 +1767,120 @@ function drawT3500(c, w, h, d, opts) {
   c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
   c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
   if (night) { c.restore(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(2,3,5,.8)"; c.fillRect(0, 0, w, h); c.globalCompositeOperation = "source-over"; c.save(); c.translate(cx, cy); }
-  // Bezel: polished edge, glossy black ceramic, white 0-15 sector
+  // Bezel: thin polished edge, glossy black ceramic, white sector from 0 to 15, big bold numerals
+  const bI = caseR * .8;                 // a slimmer insert than the other divers
+  const D = bI * .985;                   // dial radius
   c.save(); c.rotate(bezelAngle());
   c.fillStyle = night ? "#1b1d20" : metal(c, -bzO, -bzO, bzO, bzO, M);
-  c.beginPath(); c.arc(0, 0, bzO * 1.03, 0, TAU); c.fill();
+  c.beginPath(); c.arc(0, 0, bzO * 1.02, 0, TAU); c.fill();
   const rO = bzO * .975;
-  c.fillStyle = night ? "#030405" : "#07080a"; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bzI, 0, TAU, true); c.fill("evenodd");
-  const a0 = -Math.PI / 2 - TAU * .8 / 60, a15 = -Math.PI / 2 + TAU * 16 / 60;
+  c.fillStyle = night ? "#030405" : "#07080a"; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bI, 0, TAU, true); c.fill("evenodd");
+  const a0 = -Math.PI / 2, a15 = -Math.PI / 2 + TAU * 16.4 / 60;
   c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = caseR * .04; }
-  c.beginPath(); c.arc(0, 0, rO, a0, a15); c.arc(0, 0, bzI, a15, a0, true); c.closePath(); c.fill(); c.shadowBlur = 0;
-  const rNum = bzI + (bzO - bzI) * .55;
+  c.beginPath(); c.arc(0, 0, rO, a0, a15); c.arc(0, 0, bI, a15, a0, true); c.closePath(); c.fill(); c.shadowBlur = 0;
+  const bw = rO - bI, rNum = bI + bw * .64;
   c.textAlign = "center"; c.textBaseline = "middle";
-  c.font = "600 " + Math.round(caseR * .13) + "px 'Saira Semi Condensed', sans-serif";
+  c.font = "700 " + Math.round(bw * .95) + "px 'Saira', sans-serif";
   for (let m = 5; m < 60; m += 5) {
-    const inW = m <= 15;
+    const inW = m <= 15, col = inW ? "#08090a" : lume;
     c.save(); c.rotate(m / 60 * TAU);
-    c.fillStyle = inW ? "#08090a" : lume;
+    c.fillStyle = col;
     if (night && !inW) { c.shadowColor = lume; c.shadowBlur = caseR * .03; }
-    c.fillText(m < 10 ? "0" + m : String(m), 0, -rNum);
-    if (!inW) c.fillRect(-caseR * .025, -bzI - caseR * .045, caseR * .05, caseR * .03);
+    c.fillText(m < 10 ? "0" + m : String(m), 0, -rNum + bw * .05);
+    c.fillRect(-bw * .2, -bI - bw * .19, bw * .4, bw * .14);           // short bar on the inner edge under each numeral
     c.shadowBlur = 0;
     c.restore();
   }
   c.fillStyle = "#08090a";
-  for (let m = 1; m < 15; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-caseR * .006, -bzI - caseR * .055, caseR * .012, caseR * .045); c.restore(); }
-  // Zero: a black triangle cut into the start of the white sector
-  c.beginPath(); c.moveTo(-caseR * .07, -rO * .99); c.lineTo(caseR * .07, -rO * .99); c.lineTo(0, -bzI - caseR * .01); c.closePath(); c.fill();
+  for (let m = 1; m < 15; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-bw * .04, -bI - bw * .22, bw * .08, bw * .2); c.restore(); }
+  // Zero: a white triangle outlined in black, astride the start of the white sector
+  c.beginPath(); c.moveTo(-bw * .42, -rO + bw * .04); c.lineTo(bw * .42, -rO + bw * .04); c.lineTo(0, -bI - bw * .06); c.closePath();
+  c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = caseR * .04; } c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = "#08090a"; c.lineWidth = Math.max(1, bw * .06); c.lineJoin = "round"; c.stroke();
   if (!night) {
     const gl = c.createLinearGradient(-bzO, -bzO, bzO * .4, bzO * .4);
     gl.addColorStop(0, "rgba(255,255,255,.14)"); gl.addColorStop(.45, "rgba(255,255,255,0)");
-    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bzI, 0, TAU, true); c.fill("evenodd");
+    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bI, 0, TAU, true); c.fill("evenodd");
   }
   c.restore();
-  // Flange: white bars at the hours, grey squares at the minutes, triangle at 12
-  c.fillStyle = night ? "#06080a" : "#0a0b0c"; c.beginPath(); c.arc(0, 0, bzI, 0, TAU); c.fill();
-  for (let m = 0; m < 60; m++) {
-    c.save(); c.rotate(m / 60 * TAU);
-    if (m === 0) { c.fillStyle = night ? "#2a3036" : "#8d9094"; c.beginPath(); c.moveTo(-dial * .05, -bzI * .99); c.lineTo(dial * .05, -bzI * .99); c.lineTo(0, -bzI * .99 + dial * .07); c.closePath(); c.fill(); }
-    else if (m % 5 === 0) { c.fillStyle = night ? "#2a3036" : "#eef0ec"; c.fillRect(-dial * .025, -bzI * .985, dial * .05, dial * .07); }
-    else { c.fillStyle = night ? "#1a1f24" : "#7d8185"; c.fillRect(-dial * .014, -bzI * .975, dial * .028, dial * .04); }
-    c.restore();
-  }
-  // Glossy black dial with a ring of minute dots
-  const dg = c.createRadialGradient(-dial * .3, -dial * .4, dial * .05, 0, 0, dial);
+  // Plain black flange with only the triangle at 12
+  c.fillStyle = night ? "#06080a" : "#0b0c0d"; c.beginPath(); c.arc(0, 0, bI, 0, TAU); c.fill();
+  c.fillStyle = night ? "#2a3036" : "#9a9da1";
+  c.beginPath(); c.moveTo(-D * .045, -D * .985); c.lineTo(D * .045, -D * .985); c.lineTo(0, -D * .925); c.closePath(); c.fill();
+  // Glossy black dial
+  const dg = c.createRadialGradient(-D * .3, -D * .4, D * .05, 0, 0, D);
   dg.addColorStop(0, night ? "#050607" : "#1e2023"); dg.addColorStop(1, night ? "#020203" : "#060708");
-  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, dial * .97, 0, TAU); c.fill();
-  c.fillStyle = night ? "#20262c" : "#eef0ec";
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D * .92, 0, TAU); c.fill();
+  // One ring of minute dots, short white bars at the five-minute marks
+  const trackC = night ? "#20262c" : "#eef0ec";
+  c.fillStyle = trackC;
   for (let m = 0; m < 60; m++) {
     c.save(); c.rotate(m / 60 * TAU);
-    if (m % 5 === 0) c.fillRect(-dial * .018, -dial * .93, dial * .036, dial * .06);
-    else { c.beginPath(); c.arc(0, -dial * .9, dial * .012, 0, TAU); c.fill(); }
+    if (m % 5 === 0) { if (m !== 0) c.fillRect(-D * .016, -D * .885, D * .032, D * .055); }
+    else { c.beginPath(); c.arc(0, -D * .86, D * .013, 0, TAU); c.fill(); }
     c.restore();
   }
-  // Applied framed batons, big square at 12
-  const frameC = night ? "#1d2329" : metal(c, -dial, -dial, dial, dial, M);
+  // Applied framed batons, a wide one at 12, the date window at 3
+  const frameC = night ? "#1d2329" : metal(c, -D, -D, D, D, M);
+  const glow = () => { if (night) { c.shadowColor = lume; c.shadowBlur = D * .06; } };
   for (let i = 0; i < 12; i++) {
+    if (i === 3 && !opts.icon) continue;
     c.save(); c.rotate(i / 12 * TAU);
-    const ww = i === 0 ? .2 : .1, r1 = .8, r0 = i === 0 ? .6 : .6;
-    c.fillStyle = frameC; c.beginPath(); c.roundRect(-dial * ww / 2, -dial * r1, dial * ww, dial * (r1 - r0), dial * .01); c.fill();
-    c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = dial * .06; }
-    if (i === 0) for (const off of [-.05, .05]) { c.beginPath(); c.roundRect(dial * (off - .032), -dial * (r1 - .02), dial * .064, dial * (r1 - r0 - .04), dial * .006); c.fill(); }
-    else { c.beginPath(); c.roundRect(-dial * .03, -dial * (r1 - .02), dial * .06, dial * (r1 - r0 - .04), dial * .006); c.fill(); }
+    const ww = i === 0 ? .19 : .1, r1 = .79, r0 = .63;
+    c.fillStyle = frameC; c.beginPath(); c.roundRect(-D * ww / 2, -D * r1, D * ww, D * (r1 - r0), D * .01); c.fill();
+    c.fillStyle = lume; glow();
+    const iw = i === 0 ? .15 : .06;
+    c.beginPath(); c.roundRect(-D * iw / 2, -D * (r1 - .02), D * iw, D * (r1 - r0 - .04), D * .006); c.fill();
     c.shadowBlur = 0;
     c.restore();
   }
+  if (!opts.icon) {
+    // Date at 3: black disc, white figures, polished frame
+    const dx = D * .7, dw = D * .17, dh = D * .13;
+    c.fillStyle = frameC; c.beginPath(); c.roundRect(dx - dw / 2 - D * .015, -dh / 2 - D * .015, dw + D * .03, dh + D * .03, D * .015); c.fill();
+    c.fillStyle = "#050506"; c.beginPath(); c.roundRect(dx - dw / 2, -dh / 2, dw, dh, D * .008); c.fill();
+    c.fillStyle = night ? "#3a4148" : "#f1f2ee"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = "600 " + Math.round(D * .1) + "px 'Saira', sans-serif";
+    c.fillText(String(d.getDate()), dx, D * .006);
+  }
   if (!opts.icon && !night) {
     c.fillStyle = "#f1f2ee"; c.textAlign = "center"; c.textBaseline = "middle";
-    c.font = "600 " + Math.round(dial * .1) + "px 'Libre Caslon Text', Georgia, serif";
-    c.fillText("Ψ", 0, -dial * .44);
-    c.font = "500 " + Math.round(dial * .07) + "px 'Libre Caslon Text', Georgia, serif";
-    if (c.letterSpacing !== undefined) c.letterSpacing = (dial * .02) + "px";
-    c.fillText("TRIDENTE", 0, -dial * .33);
+    c.font = "600 " + Math.round(D * .1) + "px 'Libre Caslon Text', Georgia, serif";
+    c.fillText("Ψ", 0, -D * .45);
+    c.font = "500 " + Math.round(D * .068) + "px 'Libre Caslon Text', Georgia, serif";
+    if (c.letterSpacing !== undefined) c.letterSpacing = (D * .02) + "px";
+    c.fillText("TRIDENTE", 0, -D * .33);
     if (c.letterSpacing !== undefined) c.letterSpacing = "0px";
-    c.font = "500 " + Math.round(dial * .062) + "px 'Saira', sans-serif";
-    c.fillText("3500m/11500ft", 0, dial * .3);
-    c.fillText("AUTOMATICO", 0, dial * .39);
+    c.font = "600 " + Math.round(D * .068) + "px 'Saira', sans-serif";
+    c.fillText("3500m/11500ft", 0, D * .37);
+    c.fillText("AUTOMATICO", 0, D * .46);
   }
-  // Brushed hands with lume in two segments; seconds with an arrowhead
+  // Brushed hands: lume in two segments, a broad counterweight on the hour hand
   const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / 125) / 8;
   const min = d.getMinutes() + d.getSeconds() / 60;
   const hr = (d.getHours() % 12) + min / 60;
-  segHand(c, hr / 12 * TAU, dial * .55, dial * .1, dial * .12, M, lume, night, false);
-  segHand(c, min / 60 * TAU, dial * .84, dial * .12, dial * .085, M, lume, night, true);
+  c.save(); c.rotate(hr / 12 * TAU);
+  c.fillStyle = night ? "#20262c" : metal(c, -D * .1, 0, D * .1, 0, M);
+  c.beginPath(); c.roundRect(-D * .045, 0, D * .09, D * .17, D * .01); c.fill();
+  c.restore();
+  segHand(c, hr / 12 * TAU, D * .55, D * .02, D * .12, M, lume, night, false);
+  segHand(c, min / 60 * TAU, D * .84, D * .1, D * .085, M, lume, night, true);
   if (!opts.icon) {
+    // Seconds: thin, with an open arrowhead near the tip
     c.save(); c.rotate(sec / 60 * TAU);
     const sc = night ? "#2a3138" : "#d9dde1";
-    c.strokeStyle = sc; c.lineWidth = dial * .012; c.lineCap = "round";
-    c.beginPath(); c.moveTo(0, dial * .2); c.lineTo(0, -dial * .92); c.stroke();
-    c.fillStyle = sc; c.beginPath(); c.moveTo(0, -dial * .82); c.lineTo(-dial * .045, -dial * .68); c.lineTo(0, -dial * .72); c.lineTo(dial * .045, -dial * .68); c.closePath(); c.fill();
+    c.strokeStyle = sc; c.lineWidth = D * .011; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(0, D * .28); c.lineTo(0, -D * .9); c.stroke();
+    c.beginPath(); c.moveTo(0, -D * .84); c.lineTo(-D * .05, -D * .68); c.lineTo(0, -D * .72); c.lineTo(D * .05, -D * .68); c.closePath();
+    c.fillStyle = lume; glow(); c.fill(); c.shadowBlur = 0; c.stroke();
     c.restore();
   }
-  c.fillStyle = night ? "#20262c" : metal(c, -dial * .05, -dial * .05, dial * .05, dial * .05, M);
-  c.beginPath(); c.arc(0, 0, dial * .04, 0, TAU); c.fill();
+  c.fillStyle = night ? "#20262c" : metal(c, -D * .05, -D * .05, D * .05, D * .05, M);
+  c.beginPath(); c.arc(0, 0, D * .04, 0, TAU); c.fill();
   if (!opts.icon) {
-    const rg = c.createLinearGradient(-dial, -dial, dial * .3, dial * .3);
+    const rg = c.createLinearGradient(-D, -D, D * .3, D * .3);
     rg.addColorStop(0, "rgba(255,255,255,.12)"); rg.addColorStop(.5, "rgba(255,255,255,0)");
-    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, bzI, 0, TAU); c.fill();
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, bI, 0, TAU); c.fill();
   }
   c.restore();
 }
@@ -1727,6 +1897,7 @@ function draw(c, w, h, d, opts = {}) {
 function drawModel(c, w, h, d, opts) {
   if (model === "t3500") return drawT3500(c, w, h, d, opts);
   if (model === "faro") return drawFaro(c, w, h, d, opts);
+  if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
   if (model === "scandaglio") return drawScand(c, w, h, d, opts);
   if (model === "safenero" || model === "safeargento") return drawSafe(c, w, h, d, opts, model === "safeargento");
