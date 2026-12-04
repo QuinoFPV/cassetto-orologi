@@ -90,6 +90,7 @@ html.widget body:hover #wbar { opacity: 1; }
   <button type="button" data-m="bronzo">Tridente bronzo</button>
   <button type="button" data-m="acciaio">Tridente blu</button>
   <button type="button" data-m="t3500">Prometeo 3500</button>
+  <button type="button" data-m="batiscafo">Batiscafo 2000</button>
   <button type="button" data-m="corallo">Corallo 300</button>
   <button type="button" data-m="smeraldo">Smeraldo 300</button>
   <button type="button" data-m="marea">Marea 300</button>
@@ -210,6 +211,7 @@ const MODELS = {
   safeargento: { steps: 60, label: "Abisso 42 argento", note: "quadrante argentato · ghiera esterna e anello interno · 60 scatti" },
   scandaglio: { steps: 120, label: "Scandaglio", note: "ghiera in zaffiro bombato · data tra le 4 e le 5 · 50 braccia = 91 metri" },
   t3500: { steps: 120, label: "Prometeo 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
+  batiscafo: { steps: 60, label: "Batiscafo 2000", note: "nero e giallo · ghiera con i primi 15 minuti gialli e scala dei minuti a puntini · lancetta dei minuti gialla · datario alle 3 · caucciù nero · 60 scatti" },
   ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   faro: { steps: 60, label: "Faro Marina", note: "cassa a cuscino · ponte che blocca la corona · quadrante a sandwich · ghiera fissa", fixed: true },
   mareacrono: { steps: 120, label: "Marea Crono", note: "cronografo · 30 minuti alle 12, secondi alle 9, 12 ore alle 6 · pulsanti alle 2 e alle 4", chrono: true },
@@ -220,7 +222,7 @@ const MODELS = {
   smeraldo: { steps: 120, label: "Smeraldo 300", note: "acciaio · ghiera in ceramica verde · quadrante verde soleil · lente sulla data · 120 scatti" },
 };
 let model = store.get("model", "abisso"); if (!MODELS[model]) model = "abisso";
-let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0 });
+let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0 });
 let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
@@ -1893,6 +1895,241 @@ function drawT3500(c, w, h, d, opts) {
   c.restore();
 }
 
+function drawBatiscafo(c, w, h, d, opts) {
+  const M = TRI.acciaio.metal;
+  const g = geom(w, h);
+  const { cx, cy, caseR, bzO } = g;
+  const night = !opts.icon && lumeActive(d);
+  const lume = night ? "#a8e4ff" : "#f3f1e6";
+  const yel = night ? "#c9ff8a" : "#f4d20f";
+  const ink = "#0a0b0c";
+  c.clearRect(0, 0, w, h);
+  c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Black rubber strap: moulded ribs near the case, a fine texture further out
+    const sw = caseR * 1.0, y0 = -cy - 20, hh = h + 40;
+    const sg = c.createLinearGradient(-sw / 2, 0, sw / 2, 0);
+    const sc = night ? ["#050506", "#0b0c0d"] : ["#0e0f10", "#26282b"];
+    sg.addColorStop(0, sc[0]); sg.addColorStop(.18, sc[1]); sg.addColorStop(.5, sc[1]); sg.addColorStop(.82, sc[1]); sg.addColorStop(1, sc[0]);
+    c.fillStyle = sg; c.fillRect(-sw / 2, y0, sw, hh);
+    c.fillStyle = night ? "rgba(255,255,255,.015)" : "rgba(255,255,255,.035)";
+    for (let y = y0; y < y0 + hh; y += 4) for (let x = -sw / 2 + 2; x < sw / 2; x += 4) c.fillRect(x + ((y / 4) % 2) * 2, y, 1, 1);
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const yy = s * (caseR * 1.12 + k * caseR * .085);
+        const rg = c.createLinearGradient(0, yy - caseR * .03, 0, yy + caseR * .03);
+        rg.addColorStop(0, night ? "rgba(255,255,255,.02)" : "rgba(255,255,255,.10)"); rg.addColorStop(.5, "rgba(0,0,0,0)"); rg.addColorStop(1, "rgba(0,0,0,.45)");
+        c.fillStyle = rg; c.beginPath(); c.roundRect(-sw * .42, yy - caseR * .028, sw * .84, caseR * .056, caseR * .028); c.fill();
+      }
+    }
+    // pin buckle above
+    const KM = night ? ["#2a2e33", "#1b1e22", "#262a2e", "#121417"] : M;
+    const by = -Math.min(caseR * 1.6, cy - caseR * .07);
+    c.strokeStyle = metal(c, -sw / 2, by, sw / 2, by, KM); c.lineWidth = caseR * .055;
+    c.beginPath(); c.roundRect(-sw * .56, by - caseR * .24, sw * 1.12, caseR * .28, caseR * .09); c.stroke();
+    c.lineWidth = caseR * .04; c.beginPath(); c.moveTo(0, by + caseR * .04); c.lineTo(0, by - caseR * .28); c.stroke();
+    const ky = Math.min(caseR * 1.5, cy - caseR * .12);
+    c.fillStyle = night ? "#08090a" : "#1b1c1e"; c.beginPath(); c.roundRect(-sw * .54, ky, sw * 1.08, caseR * .1, caseR * .03); c.fill();
+    // Broad brushed lugs with a polished bevel on the outer edge
+    for (const s of [-1, 1]) for (const sx of [-1, 1]) {
+      c.fillStyle = metal(c, sx * caseR * .4, 0, sx * caseR * .84, 0, M);
+      c.beginPath();
+      c.moveTo(sx * caseR * .8, s * caseR * .55);
+      c.bezierCurveTo(sx * caseR * .82, s * caseR * .8, sx * caseR * .78, s * caseR * 1.0, sx * caseR * .7, s * caseR * 1.1);
+      c.lineTo(sx * caseR * .5, s * caseR * 1.1);
+      c.lineTo(sx * caseR * .5, s * caseR * .8);
+      c.closePath(); c.fill();
+      if (!night) {
+        c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = Math.max(1, caseR * .012);
+        c.beginPath(); c.moveTo(sx * caseR * .8, s * caseR * .6); c.bezierCurveTo(sx * caseR * .815, s * caseR * .8, sx * caseR * .775, s * caseR * .99, sx * caseR * .695, s * caseR * 1.09); c.stroke();
+        c.strokeStyle = "rgba(0,0,0,.28)"; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(sx * caseR * .5, s * caseR * 1.12); c.lineTo(sx * caseR * .7, s * caseR * 1.1); c.stroke();
+      }
+    }
+    // Large screw-down crown at 3 with a fluted grip and a polished end
+    c.fillStyle = metal(c, caseR, -caseR * .16, caseR * 1.3, caseR * .16, M);
+    c.beginPath(); c.roundRect(caseR * .95, -caseR * .08, caseR * .1, caseR * .16, 2); c.fill();
+    c.beginPath(); c.roundRect(caseR * 1.03, -caseR * .155, caseR * .22, caseR * .31, caseR * .05); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 1;
+    for (let i = 1; i < 11; i++) { const yy = -caseR * .155 + i * caseR * .0282; c.beginPath(); c.moveTo(caseR * 1.05, yy); c.lineTo(caseR * 1.19, yy); c.stroke(); }
+    c.fillStyle = night ? "#20252a" : "#eef1f3"; c.beginPath(); c.roundRect(caseR * 1.2, -caseR * .13, caseR * .045, caseR * .26, caseR * .02); c.fill();
+    c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(caseR * 1.035, -caseR * .02, caseR * .01, caseR * .04);
+  }
+  // Case and polished outer ring
+  c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = caseR * .14; c.shadowOffsetY = caseR * .05;
+  const flat = () => {
+    const cg = c.createConicGradient(-Math.PI / 3, 0, 0);
+    [["#e4e7ea", 0], ["#fbfcfd", .1], ["#aab1b8", .3], ["#dfe3e6", .5], ["#9aa1a8", .72], ["#eef0f2", .88], ["#e4e7ea", 1]].forEach(([col, p]) => cg.addColorStop(p, col));
+    return cg;
+  };
+  c.fillStyle = flat(); c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
+  c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  // fine radial brushing on the case flank
+  if (!opts.icon) {
+    c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 1;
+    for (let i = 0; i < 180; i++) { const a = i / 180 * TAU; c.beginPath(); c.moveTo(Math.cos(a) * bzO, Math.sin(a) * bzO); c.lineTo(Math.cos(a) * caseR * .995, Math.sin(a) * caseR * .995); c.stroke(); }
+  }
+  if (night) { c.restore(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(2,3,5,.8)"; c.fillRect(0, 0, w, h); c.globalCompositeOperation = "source-over"; c.save(); c.translate(cx, cy); }
+  const bI = caseR * .78, D = bI * .985;
+  c.save(); c.rotate(bezelAngle());
+  // polished bezel ring with a bright inner bevel
+  c.fillStyle = night ? "#1b1d20" : flat(); c.beginPath(); c.arc(0, 0, bzO, 0, TAU); c.fill();
+  c.strokeStyle = night ? "#0b0c0e" : "rgba(40,44,48,.55)"; c.lineWidth = Math.max(1, caseR * .006);
+  c.beginPath(); c.arc(0, 0, bzO, 0, TAU); c.stroke();
+  const rO = bzO * .955;
+  if (!night) { c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = Math.max(1, caseR * .008); c.beginPath(); c.arc(0, 0, rO + caseR * .006, 0, TAU); c.stroke(); }
+  // matte black insert, yellow from 0 to 15
+  c.fillStyle = night ? "#030405" : "#0b0c0d"; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bI, 0, TAU, true); c.fill("evenodd");
+  const a0 = -Math.PI / 2 - TAU * .9 / 60, a15 = -Math.PI / 2 + TAU * 16.2 / 60;
+  c.fillStyle = night ? "#1d2a10" : yel;
+  c.beginPath(); c.arc(0, 0, rO, a0, a15); c.arc(0, 0, bI, a15, a0, true); c.closePath(); c.fill();
+  const bw = rO - bI, rNum = bI + bw * .6;
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "700 " + Math.round(bw * .66) + "px 'Saira', sans-serif";
+  if (c.letterSpacing !== undefined) c.letterSpacing = (bw * .02) + "px";
+  for (let m = 5; m < 60; m += 5) {
+    const inY = m <= 15, col = inY ? ink : (night ? "#5d6a73" : lume);
+    c.save(); c.rotate(m / 60 * TAU); c.fillStyle = col;
+    c.save(); c.translate(0, -rNum); c.scale(1.12, .9); c.fillText(m < 10 ? "0" + m : String(m), 0, 0); c.restore();
+    c.fillRect(-bw * .13, -bI - bw * .2, bw * .26, bw * .09);          // little bar on the inner edge
+    c.restore();
+  }
+  if (c.letterSpacing !== undefined) c.letterSpacing = "0px";
+  // in the yellow sector: a dotted minute track and heavier bars at 5, 10, 15
+  c.fillStyle = night ? "#0c1206" : ink;
+  for (let m = 1; m <= 15; m++) {
+    c.save(); c.rotate(m / 60 * TAU);
+    if (m % 5 === 0) c.fillRect(-bw * .05, -bI - bw * .19, bw * .1, bw * .17);
+    else for (let j = 0; j < 3; j++) { c.beginPath(); c.arc(0, -bI - bw * (.07 + j * .075), bw * .028, 0, TAU); c.fill(); }
+    c.restore();
+  }
+  // half-minute dots between the minutes in the yellow sector
+  for (let m = .5; m < 15; m += 1) { c.save(); c.rotate(m / 60 * TAU); c.beginPath(); c.arc(0, -bI - bw * .07, bw * .022, 0, TAU); c.fill(); c.restore(); }
+  // Zero: black triangle on the seam between black and yellow, with a lume pip
+  c.beginPath(); c.moveTo(-bw * .48, -rO + bw * .02); c.lineTo(bw * .48, -rO + bw * .02); c.lineTo(0, -bI - bw * .1); c.closePath();
+  c.fillStyle = night ? "#020203" : ink; c.fill();
+  c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = caseR * .04; }
+  c.beginPath(); c.arc(0, -rO + bw * .3, bw * .085, 0, TAU); c.fill(); c.shadowBlur = 0;
+  if (!night) {
+    const gl = c.createLinearGradient(-bzO, -bzO, bzO * .4, bzO * .4);
+    gl.addColorStop(0, "rgba(255,255,255,.12)"); gl.addColorStop(.45, "rgba(255,255,255,0)");
+    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bI, 0, TAU, true); c.fill("evenodd");
+  }
+  c.restore();
+  // Sloped dark-grey flange (rehaut) between bezel and dial
+  const fg = c.createRadialGradient(0, 0, D * .93, 0, 0, bI);
+  fg.addColorStop(0, night ? "#050607" : "#2a2d31"); fg.addColorStop(1, night ? "#0a0b0d" : "#45494e");
+  c.fillStyle = fg; c.beginPath(); c.arc(0, 0, bI, 0, TAU); c.fill();
+  c.strokeStyle = night ? "#000" : "rgba(0,0,0,.6)"; c.lineWidth = Math.max(1, D * .006);
+  c.beginPath(); c.arc(0, 0, D * .935, 0, TAU); c.stroke();
+  // Matte black dial with a soft vignette
+  const DR = D * .93;
+  const dg = c.createRadialGradient(-DR * .25, -DR * .35, DR * .05, 0, 0, DR);
+  dg.addColorStop(0, night ? "#050607" : "#1c1e21"); dg.addColorStop(1, night ? "#020203" : "#08090a");
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, DR, 0, TAU); c.fill();
+  if (!opts.icon && !night) {
+    c.fillStyle = "rgba(255,255,255,.012)";
+    for (let i = 0; i < 900; i++) { const a = i * 2.39996, r = DR * Math.sqrt((i + .5) / 900); c.fillRect(Math.cos(a) * r, Math.sin(a) * r, 1, 1); }
+  }
+  // Minute track: yellow dashes, skipped where the hour markers sit
+  const glow = (col, k) => { if (night) { c.shadowColor = col; c.shadowBlur = D * (k || .05); } };
+  c.fillStyle = yel; glow(yel, .03);
+  for (let m = 0; m < 60; m++) {
+    if (m % 5 === 0) continue;
+    c.save(); c.rotate(m / 60 * TAU); c.fillRect(-D * .0085, -DR * .985, D * .017, DR * .085); c.restore();
+  }
+  c.shadowBlur = 0;
+  // Applied framed hour markers, a double one at 12, date at 3
+  const frameC = night ? "#1d2329" : metal(c, -D, -D, D, D, M);
+  for (let i = 0; i < 12; i++) {
+    if (i === 3 && !opts.icon) continue;
+    c.save(); c.rotate(i / 12 * TAU);
+    const r1 = DR * .96, r0 = DR * .7;
+    const pieces = i === 0 ? [-D * .042, D * .042] : [0];
+    for (const px of pieces) {
+      const ww = D * .075;
+      c.fillStyle = "rgba(0,0,0,.5)"; c.beginPath(); c.roundRect(px - ww / 2 + D * .006, -r1 + D * .01, ww, r1 - r0, D * .01); c.fill();
+      c.fillStyle = frameC; c.beginPath(); c.roundRect(px - ww / 2, -r1, ww, r1 - r0, D * .01); c.fill();
+      c.fillStyle = lume; glow(lume, .07);
+      c.beginPath(); c.roundRect(px - ww * .32, -r1 + D * .018, ww * .64, r1 - r0 - D * .036, D * .006); c.fill();
+      c.shadowBlur = 0;
+      if (!night) { c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(px - ww * .32, -r1 + D * .018, ww * .64, D * .01); }
+    }
+    c.restore();
+  }
+  if (!opts.icon) {
+    // Date at 3: black disc, white figures, a thin bright frame
+    const dx = DR * .73, dw = D * .16, dh = D * .12;
+    c.fillStyle = frameC; c.beginPath(); c.roundRect(dx - dw / 2 - D * .012, -dh / 2 - D * .012, dw + D * .024, dh + D * .024, D * .012); c.fill();
+    c.fillStyle = "#050506"; c.beginPath(); c.roundRect(dx - dw / 2, -dh / 2, dw, dh, D * .006); c.fill();
+    c.fillStyle = night ? "#3a4148" : "#f1f2ee"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = "600 " + Math.round(D * .095) + "px 'Saira', sans-serif";
+    c.fillText(String(d.getDate()), dx, D * .006);
+  }
+  if (!opts.icon && !night) {
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#f1f2ee";
+    c.font = "500 " + Math.round(D * .1) + "px 'Libre Caslon Text', Georgia, serif";
+    if (c.letterSpacing !== undefined) c.letterSpacing = (D * .01) + "px";
+    c.fillText("ORCA", 0, -D * .42);
+    c.font = "500 " + Math.round(D * .048) + "px 'Libre Caslon Text', Georgia, serif";
+    if (c.letterSpacing !== undefined) c.letterSpacing = (D * .012) + "px";
+    c.fillText("OFFICINA MARINA", 0, -D * .31);
+    c.font = "600 " + Math.round(D * .064) + "px 'Saira', sans-serif";
+    if (c.letterSpacing !== undefined) c.letterSpacing = (D * .006) + "px";
+    c.fillText("BATISCAFO", 0, D * .3);
+    c.fillStyle = yel; c.font = "700 " + Math.round(D * .072) + "px 'Saira', sans-serif";
+    c.fillText("2000 METRI", 0, D * .4);
+    c.fillStyle = "#c9cbc6"; c.font = "500 " + Math.round(D * .03) + "px 'Saira', sans-serif";
+    if (c.letterSpacing !== undefined) c.letterSpacing = (D * .008) + "px";
+    c.fillText("AUTOMATICO", -D * .2, DR * .84);
+    c.fillText("ITALIA", D * .16, DR * .84);
+    if (c.letterSpacing !== undefined) c.letterSpacing = "0px";
+  }
+  // Hands
+  const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / 125) / 8;
+  const min = d.getMinutes() + d.getSeconds() / 60;
+  const hr = (d.getHours() % 12) + min / 60;
+  const baton = (a, len, back, wd, fill) => {
+    c.save(); c.rotate(a);
+    if (!night) { c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = D * .03; c.shadowOffsetX = D * .012; c.shadowOffsetY = D * .02; }
+    c.fillStyle = night ? "#20262c" : metal(c, -wd, 0, wd, 0, ["#3a3d41", "#1c1e21", "#4a4e53", "#111214"]);
+    c.beginPath(); c.moveTo(-wd / 2, back); c.lineTo(-wd / 2, -len + wd * .5); c.lineTo(0, -len); c.lineTo(wd / 2, -len + wd * .5); c.lineTo(wd / 2, back); c.closePath(); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+    c.fillStyle = fill; glow(fill, .06);
+    c.beginPath(); c.moveTo(-wd * .34, -len * .16); c.lineTo(-wd * .34, -len + wd * .55); c.lineTo(0, -len + wd * .2); c.lineTo(wd * .34, -len + wd * .55); c.lineTo(wd * .34, -len * .16); c.closePath(); c.fill();
+    c.shadowBlur = 0;
+    if (!night) { const hl = c.createLinearGradient(-wd / 2, 0, wd / 2, 0); hl.addColorStop(0, "rgba(255,255,255,.28)"); hl.addColorStop(.5, "rgba(255,255,255,0)"); c.fillStyle = hl; c.fillRect(-wd * .34, -len + wd * .55, wd * .34, len * .84 - wd * .55); }
+    c.restore();
+  };
+  baton(hr / 12 * TAU, D * .5, D * .1, D * .13, lume);
+  baton(min / 60 * TAU, D * .8, D * .12, D * .085, yel);
+  if (!opts.icon) {
+    // Seconds: black, yellow arrow near the tip, round black counterweight
+    c.save(); c.rotate(sec / 60 * TAU);
+    const scol = night ? "#2a3138" : "#0d0e0f";
+    if (!night) { c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = D * .02; c.shadowOffsetX = D * .01; c.shadowOffsetY = D * .016; }
+    c.strokeStyle = night ? scol : "#3a3e42"; c.lineWidth = D * .016; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, D * .26); c.lineTo(0, -D * .88); c.stroke();
+    c.strokeStyle = scol; c.lineWidth = D * .01; c.beginPath(); c.moveTo(0, D * .26); c.lineTo(0, -D * .88); c.stroke();
+    c.fillStyle = scol; c.beginPath(); c.roundRect(-D * .022, D * .1, D * .044, D * .17, D * .02); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+    c.fillStyle = yel; glow(yel, .05);
+    c.beginPath(); c.moveTo(0, -D * .86); c.lineTo(-D * .028, -D * .76); c.lineTo(D * .028, -D * .76); c.closePath(); c.fill();
+    c.shadowBlur = 0;
+    c.restore();
+  }
+  c.fillStyle = night ? "#20262c" : "#141516"; c.beginPath(); c.arc(0, 0, D * .045, 0, TAU); c.fill();
+  c.fillStyle = night ? "#2a3036" : metal(c, -D * .03, -D * .03, D * .03, D * .03, M); c.beginPath(); c.arc(0, 0, D * .02, 0, TAU); c.fill();
+  if (!opts.icon) {
+    // sapphire reflection
+    const rg = c.createLinearGradient(-D, -D, D * .3, D * .3);
+    rg.addColorStop(0, "rgba(255,255,255,.12)"); rg.addColorStop(.5, "rgba(255,255,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, bI, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+
 function draw(c, w, h, d, opts = {}) {
   iconDraw = !!opts.icon;
   if (!window.cassettoDial || iconDraw) { drawModel(c, w, h, d, opts); iconDraw = false; return; }
@@ -1904,6 +2141,7 @@ function draw(c, w, h, d, opts = {}) {
 }
 function drawModel(c, w, h, d, opts) {
   if (model === "t3500") return drawT3500(c, w, h, d, opts);
+  if (model === "batiscafo") return drawBatiscafo(c, w, h, d, opts);
   if (model === "faro") return drawFaro(c, w, h, d, opts);
   if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
