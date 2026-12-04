@@ -1812,15 +1812,15 @@ function drawT3500(c, w, h, d, opts) {
     c.save(); c.rotate(m / 60 * TAU);
     c.fillStyle = col;
     if (night && !inW) { c.shadowColor = lume; c.shadowBlur = caseR * .03; }
-    c.fillText(m < 10 ? "0" + m : String(m), 0, -rNum + bw * .05);
+    c.save(); c.translate(0, -rNum + bw * .05); c.scale(1.18, .82); c.fillText(m < 10 ? "0" + m : String(m), 0, 0); c.restore();
     c.fillRect(-bw * .2, -bI - bw * .19, bw * .4, bw * .14);           // short bar on the inner edge under each numeral
     c.shadowBlur = 0;
     c.restore();
   }
   c.fillStyle = "#08090a";
-  for (let m = 1; m < 15; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-bw * .04, -bI - bw * .22, bw * .08, bw * .2); c.restore(); }
+  for (let m = 1; m < 15; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-bw * .065, -bI - bw * .24, bw * .13, bw * .22); c.restore(); }
   // Zero: a white triangle outlined in black, astride the start of the white sector
-  c.beginPath(); c.moveTo(-bw * .42, -rO + bw * .04); c.lineTo(bw * .42, -rO + bw * .04); c.lineTo(0, -bI - bw * .06); c.closePath();
+  c.beginPath(); c.moveTo(-bw * .56, -rO + bw * .03); c.lineTo(bw * .56, -rO + bw * .03); c.lineTo(0, -bI + bw * .02); c.closePath();
   c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = caseR * .04; } c.fill(); c.shadowBlur = 0;
   c.strokeStyle = "#08090a"; c.lineWidth = Math.max(1, bw * .06); c.lineJoin = "round"; c.stroke();
   if (!night) {
@@ -1831,12 +1831,12 @@ function drawT3500(c, w, h, d, opts) {
   c.restore();
   // Plain black flange with only the triangle at 12
   c.fillStyle = night ? "#06080a" : "#0b0c0d"; c.beginPath(); c.arc(0, 0, bI, 0, TAU); c.fill();
-  c.fillStyle = night ? "#2a3036" : "#9a9da1";
-  c.beginPath(); c.moveTo(-D * .04, -D * .99); c.lineTo(D * .04, -D * .99); c.lineTo(0, -D * .935); c.closePath(); c.fill();
   // Glossy black dial
   const dg = c.createRadialGradient(-D * .3, -D * .4, D * .05, 0, 0, D);
   dg.addColorStop(0, night ? "#050607" : "#1e2023"); dg.addColorStop(1, night ? "#020203" : "#060708");
   c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D * .995, 0, TAU); c.fill();
+  c.fillStyle = night ? "#2a3036" : "#a4a7ab";
+  c.beginPath(); c.moveTo(-D * .045, -D * .992); c.lineTo(D * .045, -D * .992); c.lineTo(0, -D * .925); c.closePath(); c.fill();
   // One ring of minute dots, short white bars at the five-minute marks
   const trackC = night ? "#20262c" : "#eef0ec";
   c.fillStyle = trackC;
