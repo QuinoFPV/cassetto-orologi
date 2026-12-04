@@ -89,7 +89,7 @@ html.widget body:hover #wbar { opacity: 1; }
   <button type="button" data-m="safeargento">Abisso 42 argento</button>
   <button type="button" data-m="bronzo">Tridente bronzo</button>
   <button type="button" data-m="acciaio">Tridente blu</button>
-  <button type="button" data-m="t3500">Tridente 3500</button>
+  <button type="button" data-m="t3500">Prometeo 3500</button>
   <button type="button" data-m="corallo">Corallo 300</button>
   <button type="button" data-m="smeraldo">Smeraldo 300</button>
   <button type="button" data-m="marea">Marea 300</button>
@@ -209,7 +209,7 @@ const MODELS = {
   safenero: { steps: 60, label: "Abisso 42 nero", note: "ghiera esterna che fa girare l'anello interno sotto il vetro · 60 scatti" },
   safeargento: { steps: 60, label: "Abisso 42 argento", note: "quadrante argentato · ghiera esterna e anello interno · 60 scatti" },
   scandaglio: { steps: 120, label: "Scandaglio", note: "ghiera in zaffiro bombato · data tra le 4 e le 5 · 50 braccia = 91 metri" },
-  t3500: { steps: 120, label: "Tridente 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
+  t3500: { steps: 120, label: "Prometeo 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
   ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   faro: { steps: 60, label: "Faro Marina", note: "cassa a cuscino · ponte che blocca la corona · quadrante a sandwich · ghiera fissa", fixed: true },
   mareacrono: { steps: 120, label: "Marea Crono", note: "cronografo · 30 minuti alle 12, secondi alle 9, 12 ore alle 6 · pulsanti alle 2 e alle 4", chrono: true },
@@ -1763,7 +1763,12 @@ function drawT3500(c, w, h, d, opts) {
     for (let i = 1; i < 9; i++) { const yy = -caseR * .14 + i * caseR * .031; c.beginPath(); c.moveTo(caseR * 1.06, yy); c.lineTo(caseR * 1.2, yy); c.stroke(); }
   }
   c.shadowColor = "rgba(0,0,0,.65)"; c.shadowBlur = caseR * .14; c.shadowOffsetY = caseR * .05;
-  c.fillStyle = metal(c, -caseR, -caseR, caseR, caseR, ["#ffffff", "#b4bbc2", "#eef1f4", "#5f666d"]);
+  const flat = (r) => {
+    const cg = c.createConicGradient(-Math.PI / 3, 0, 0);
+    [["#e4e7ea", 0], ["#fbfcfd", .1], ["#aab1b8", .3], ["#dfe3e6", .5], ["#9aa1a8", .72], ["#eef0f2", .88], ["#e4e7ea", 1]].forEach(([col, p]) => cg.addColorStop(p, col));
+    return cg;
+  };
+  c.fillStyle = flat(caseR);
   c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
   c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
   if (night) { c.restore(); c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(2,3,5,.8)"; c.fillRect(0, 0, w, h); c.globalCompositeOperation = "source-over"; c.save(); c.translate(cx, cy); }
@@ -1771,9 +1776,11 @@ function drawT3500(c, w, h, d, opts) {
   const bI = caseR * .8;                 // a slimmer insert than the other divers
   const D = bI * .985;                   // dial radius
   c.save(); c.rotate(bezelAngle());
-  c.fillStyle = night ? "#1b1d20" : metal(c, -bzO, -bzO, bzO, bzO, M);
-  c.beginPath(); c.arc(0, 0, bzO * 1.02, 0, TAU); c.fill();
-  const rO = bzO * .975;
+  c.fillStyle = night ? "#1b1d20" : flat(bzO);
+  c.beginPath(); c.arc(0, 0, bzO * 1.0, 0, TAU); c.fill();
+  c.strokeStyle = night ? "#0b0c0e" : "rgba(40,44,48,.55)"; c.lineWidth = Math.max(1, caseR * .006);
+  c.beginPath(); c.arc(0, 0, bzO * 1.0, 0, TAU); c.stroke();          // crisp step between case and bezel
+  const rO = bzO * .965;
   c.fillStyle = night ? "#030405" : "#07080a"; c.beginPath(); c.arc(0, 0, rO, 0, TAU); c.arc(0, 0, bI, 0, TAU, true); c.fill("evenodd");
   const a0 = -Math.PI / 2, a15 = -Math.PI / 2 + TAU * 16.4 / 60;
   c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = caseR * .04; }
@@ -1806,18 +1813,18 @@ function drawT3500(c, w, h, d, opts) {
   // Plain black flange with only the triangle at 12
   c.fillStyle = night ? "#06080a" : "#0b0c0d"; c.beginPath(); c.arc(0, 0, bI, 0, TAU); c.fill();
   c.fillStyle = night ? "#2a3036" : "#9a9da1";
-  c.beginPath(); c.moveTo(-D * .045, -D * .985); c.lineTo(D * .045, -D * .985); c.lineTo(0, -D * .925); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(-D * .04, -D * .99); c.lineTo(D * .04, -D * .99); c.lineTo(0, -D * .935); c.closePath(); c.fill();
   // Glossy black dial
   const dg = c.createRadialGradient(-D * .3, -D * .4, D * .05, 0, 0, D);
   dg.addColorStop(0, night ? "#050607" : "#1e2023"); dg.addColorStop(1, night ? "#020203" : "#060708");
-  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D * .92, 0, TAU); c.fill();
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D * .995, 0, TAU); c.fill();
   // One ring of minute dots, short white bars at the five-minute marks
   const trackC = night ? "#20262c" : "#eef0ec";
   c.fillStyle = trackC;
   for (let m = 0; m < 60; m++) {
     c.save(); c.rotate(m / 60 * TAU);
-    if (m % 5 === 0) { if (m !== 0) c.fillRect(-D * .016, -D * .885, D * .032, D * .055); }
-    else { c.beginPath(); c.arc(0, -D * .86, D * .013, 0, TAU); c.fill(); }
+    if (m % 5 === 0) { if (m !== 0) c.fillRect(-D * .016, -D * .965, D * .032, D * .055); }
+    else { c.beginPath(); c.arc(0, -D * .935, D * .013, 0, TAU); c.fill(); }
     c.restore();
   }
   // Applied framed batons, a wide one at 12, the date window at 3
@@ -1836,20 +1843,21 @@ function drawT3500(c, w, h, d, opts) {
   }
   if (!opts.icon) {
     // Date at 3: black disc, white figures, polished frame
-    const dx = D * .7, dw = D * .17, dh = D * .13;
+    const dx = D * .63, dw = D * .17, dh = D * .13;
     c.fillStyle = frameC; c.beginPath(); c.roundRect(dx - dw / 2 - D * .015, -dh / 2 - D * .015, dw + D * .03, dh + D * .03, D * .015); c.fill();
     c.fillStyle = "#050506"; c.beginPath(); c.roundRect(dx - dw / 2, -dh / 2, dw, dh, D * .008); c.fill();
     c.fillStyle = night ? "#3a4148" : "#f1f2ee"; c.textAlign = "center"; c.textBaseline = "middle";
     c.font = "600 " + Math.round(D * .1) + "px 'Saira', sans-serif";
     c.fillText(String(d.getDate()), dx, D * .006);
+    c.fillStyle = frameC; c.beginPath(); c.roundRect(D * .755, -D * .035, D * .075, D * .07, D * .008); c.fill();
+    c.fillStyle = lume; glow(); c.beginPath(); c.roundRect(D * .765, -D * .02, D * .055, D * .04, D * .005); c.fill(); c.shadowBlur = 0;
   }
   if (!opts.icon && !night) {
     c.fillStyle = "#f1f2ee"; c.textAlign = "center"; c.textBaseline = "middle";
     c.font = "600 " + Math.round(D * .1) + "px 'Libre Caslon Text', Georgia, serif";
-    c.fillText("Ψ", 0, -D * .45);
     c.font = "500 " + Math.round(D * .068) + "px 'Libre Caslon Text', Georgia, serif";
     if (c.letterSpacing !== undefined) c.letterSpacing = (D * .02) + "px";
-    c.fillText("TRIDENTE", 0, -D * .33);
+    c.fillText("PROMETEO", 0, -D * .33);
     if (c.letterSpacing !== undefined) c.letterSpacing = "0px";
     c.font = "600 " + Math.round(D * .068) + "px 'Saira', sans-serif";
     c.fillText("3500m/11500ft", 0, D * .37);
