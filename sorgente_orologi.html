@@ -111,7 +111,7 @@ html.widget body:hover #wbar { opacity: 1; }
   <button id="reset" type="button">Ghiera a zero</button>
   <button id="crono" type="button" hidden>Crono: avvia</button>
   <button id="cronoz" type="button" hidden>Azzera crono</button>
-  <button id="lume" type="button">Luminescenza: auto</button>
+  <button id="lume" type="button">Luminescenza: spenta</button>
   <button id="sound" type="button">Clic: sì</button>
   <button class="widget-on" type="button" hidden title="Finestrella senza bordi, sempre in primo piano">Widget sul desktop</button>
   <button class="solo-on" type="button" title="Mostra solo l'orologio (Esc per tornare)">Solo orologio</button>
@@ -139,7 +139,7 @@ html.widget body:hover #wbar { opacity: 1; }
   <button class="main" id="c-bA" type="button">Avvia</button>
   <button id="c-bB" type="button">Azzera</button>
   <button id="c-bS" type="button" hidden>Rattrapante</button>
-  <button id="c-lume" type="button">Luminescenza: auto</button>
+  <button id="c-lume" type="button">Luminescenza: spenta</button>
   <button id="c-sound" type="button">Clic: sì</button>
   <button class="widget-on" type="button" hidden title="Finestrella senza bordi, sempre in primo piano">Widget sul desktop</button>
   <button class="solo-on" type="button" title="Mostra solo l'orologio (Esc per tornare)">Solo orologio</button>
@@ -231,7 +231,7 @@ let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
 const chronoElapsed = () => chronoState.acc + (chronoState.run ? Date.now() - chronoState.base : 0);
-let lumeMode = store.get("lume", "auto");      // auto | on | off
+let lumeMode = store.get("lume2", "off");   // daylight look by default      // auto | on | off
 let soundOn = store.get("sound", true);
 let W = 0, H = 0;
 
@@ -2616,7 +2616,7 @@ document.querySelectorAll("#secS .pick button").forEach((b) => b.onclick = () =>
 showModel();
 const lumeLabel = { auto: "auto", on: "accesa", off: "spenta" };
 function showToggles() { $("lume").textContent = "Luminescenza: " + lumeLabel[lumeMode]; $("sound").textContent = "Clic: " + (soundOn ? "sì" : "no"); }
-$("lume").onclick = () => { lumeMode = { auto: "on", on: "off", off: "auto" }[lumeMode]; store.set("lume", lumeMode); showToggles(); };
+$("lume").onclick = () => { lumeMode = { auto: "on", on: "off", off: "auto" }[lumeMode]; store.set("lume2", lumeMode); showToggles(); };
 $("sound").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); showToggles(); };
 showToggles();
 
@@ -2714,7 +2714,7 @@ const MODELS = {
 let model = store.get("model", "ala"); if (!MODELS[model]) model = "ala";
 let chronoBy = store.get("chronoBy", {});
 let bezelBy = store.get("bezelBy", {});
-let lumeMode = store.get("lume", "auto");
+let lumeMode = store.get("lume2", "off");   // daylight look by default
 let soundOn = store.get("sound", true);
 let W = 0, H = 0;
 const pushT = {};
@@ -3454,7 +3454,7 @@ function showModel() {
 document.querySelectorAll("#secC .pick button").forEach((b) => b.onclick = () => { model = b.dataset.m; store.set("model", model); showModel(); iconMin = -1; updateIcon(); });
 const lumeLabel = { auto: "auto", on: "accesa", off: "spenta" };
 function showToggles() { $("lume").textContent = "Luminescenza: " + lumeLabel[lumeMode]; $("sound").textContent = "Clic: " + (soundOn ? "sì" : "no"); }
-$("lume").onclick = () => { lumeMode = { auto: "on", on: "off", off: "auto" }[lumeMode]; store.set("lume", lumeMode); showToggles(); };
+$("lume").onclick = () => { lumeMode = { auto: "on", on: "off", off: "auto" }[lumeMode]; store.set("lume2", lumeMode); showToggles(); };
 $("sound").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); showToggles(); };
 showToggles(); showModel();
 
