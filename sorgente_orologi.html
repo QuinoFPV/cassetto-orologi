@@ -145,6 +145,7 @@ html.widget body:hover #wbar { opacity: 1; }
     <button type="button" class="card" data-m="argonauta"><canvas aria-hidden="true"></canvas><span>Argonauta 40</span></button>
     <button type="button" class="card" data-m="faro"><canvas aria-hidden="true"></canvas><span>Faro Marina</span></button>
     <button type="button" class="card" data-m="perla"><canvas aria-hidden="true"></canvas><span>Perla 300</span></button>
+    <button type="button" class="card" data-m="lemano"><canvas aria-hidden="true"></canvas><span>Lemano 38</span></button>
   </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="mnote"></span>
 </nav>
@@ -324,6 +325,7 @@ const MODELS = {
   batiscafo: { steps: 60, label: "Batiscafo 2000", note: "nero e giallo · ghiera con i primi 15 minuti gialli e scala dei minuti a puntini · lancetta dei minuti gialla · datario alle 3 · caucciù nero · 60 scatti" },
   ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   argonauta: { steps: 60, label: "Argonauta 40", note: "acciaio · lunetta ottagonale satinata con le «orecchie» alle 3 e alle 9 · quadrante blu sfumato a righe orizzontali · bracciale integrato · datario alle 3 · ghiera fissa", fixed: true },
+  lemano: { steps: 60, label: "Lemano 38", note: "classico elegante · oro giallo · cassa sottile · quadrante opalino · indici e lancette in oro · piccoli secondi alle 6 · carica manuale, 21.600 alternanze · pelle nera", fixed: true },
   perla: { steps: 60, label: "Perla 300", note: "dalla tua foto · acciaio lucido · quadrante in madreperla con 12 brillanti · ghiera fissa · datario alle 3 · 300 m · al quarzo: i secondi scattano uno alla volta", fixed: true },
   faro: { steps: 60, label: "Faro Marina", note: "cassa a cuscino · ponte che blocca la corona · quadrante a sandwich · ghiera fissa", fixed: true },
   mareacrono: { steps: 120, label: "Marea Crono", note: "cronografo · 30 minuti alle 12, secondi alle 9, 12 ore alle 6 · pulsanti alle 2 e alle 4", chrono: true },
@@ -334,7 +336,7 @@ const MODELS = {
   smeraldo: { steps: 120, label: "Smeraldo 300", note: "acciaio · ghiera in ceramica verde · quadrante verde soleil · lente sulla data · 120 scatti" },
 };
 let model = store.get("model", "abisso"); if (!MODELS[model]) model = "abisso";
-let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0 });
+let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0 });
 let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
@@ -2430,6 +2432,155 @@ function drawPerla(c, w, h, d, opts) {
   c.restore();
 }
 
+// Lemano 38: a classic dress watch. Thin yellow-gold case, narrow bezel, opaline dial,
+// applied gold batons, gold dauphine hands, small seconds at 6, hand-wound (21,600 beats an hour), black leather.
+function drawLemano(c, w, h, d, opts) {
+  const g = geom(w, h);
+  const { cx, cy } = g;
+  const caseR = g.caseR * .9;
+  if (!(caseR > 4)) return;
+  const night = !opts.icon && lumeActive(d);
+  const GOLD = night ? ["#3a3326", "#1c1810", "#2e281c", "#100d08"] : ["#fff1c4", "#c9a04a", "#f5dc95", "#7a5a1e"];
+  const goldSolid = night ? "#2a2418" : "#c9a04a";
+  c.clearRect(0, 0, w, h);
+  c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Black leather strap with a scale pattern and cream stitching, narrowing toward the buckle
+    for (const s of [-1, 1]) {
+      const y0 = caseR * .92, y1 = Math.max(cy, h) + 20;
+      const w0 = caseR * .66, w1 = caseR * .5;
+      c.save();
+      c.beginPath(); c.moveTo(-w0 / 2, s * y0); c.lineTo(-w1 / 2, s * y1); c.lineTo(w1 / 2, s * y1); c.lineTo(w0 / 2, s * y0); c.closePath(); c.clip();
+      const sg = c.createLinearGradient(-w0 / 2, 0, w0 / 2, 0);
+      sg.addColorStop(0, "#050506"); sg.addColorStop(.5, night ? "#0b0b0c" : "#1d1c1e"); sg.addColorStop(1, "#050506");
+      c.fillStyle = sg; c.fillRect(-w0, Math.min(s * y0, s * y1), w0 * 2, Math.abs(y1 - y0));
+      if (!night) {
+        c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = 1;
+        let row = 0;
+        for (let y = y0; y < y1; y += caseR * .085, row++) {
+          const sc = 1 - Math.min(.4, (y - y0) / (caseR * 4));
+          for (let x = -w0 / 2 + (row % 2) * caseR * .06; x < w0 / 2; x += caseR * .12 * sc) { c.beginPath(); c.roundRect(x, s * y - (s < 0 ? caseR * .08 : 0), caseR * .11 * sc, caseR * .075, caseR * .025); c.stroke(); }
+        }
+      }
+      c.restore();
+      c.strokeStyle = night ? "rgba(230,220,190,.12)" : "rgba(230,220,190,.5)"; c.setLineDash([caseR * .03, caseR * .022]); c.lineWidth = Math.max(1, caseR * .008);
+      for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * (w0 / 2 - caseR * .035), s * y0); c.lineTo(sx * (w1 / 2 - caseR * .035), s * y1); c.stroke(); }
+      c.setLineDash([]);
+    }
+    // Slim curved gold lugs
+    for (const s of [-1, 1]) for (const sx of [-1, 1]) {
+      c.fillStyle = metal(c, sx * caseR * .3, s * caseR * .6, sx * caseR * .5, s * caseR * 1.1, GOLD);
+      c.beginPath();
+      c.moveTo(sx * caseR * .56, s * caseR * .78); c.quadraticCurveTo(sx * caseR * .5, s * caseR * 1.0, sx * caseR * .46, s * caseR * 1.13);
+      c.lineTo(sx * caseR * .34, s * caseR * 1.13); c.quadraticCurveTo(sx * caseR * .36, s * caseR * .98, sx * caseR * .32, s * caseR * .9); c.closePath(); c.fill();
+    }
+    // Small onion-shaped crown at 3
+    c.fillStyle = metal(c, caseR, -caseR * .09, caseR * 1.15, caseR * .09, GOLD);
+    c.beginPath(); c.roundRect(caseR * .97, -caseR * .04, caseR * .07, caseR * .08, 2); c.fill();
+    c.beginPath(); c.ellipse(caseR * 1.08, 0, caseR * .055, caseR * .085, 0, 0, TAU); c.fill();
+    c.strokeStyle = night ? "rgba(0,0,0,.4)" : "rgba(90,60,10,.45)"; c.lineWidth = 1;
+    for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(caseR * 1.04, i * caseR * .022); c.lineTo(caseR * 1.13, i * caseR * .022); c.stroke(); }
+  }
+  // Thin gold case and a narrow polished bezel
+  c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = caseR * .12; c.shadowOffsetY = caseR * .04;
+  c.fillStyle = metal(c, -caseR, -caseR, caseR, caseR, GOLD);
+  c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
+  c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  const RI = caseR * .88;
+  const bz = c.createLinearGradient(-caseR, -caseR, caseR, caseR);
+  if (night) { bz.addColorStop(0, "#2f2a1f"); bz.addColorStop(1, "#0f0d09"); }
+  else { bz.addColorStop(0, "#fff6d8"); bz.addColorStop(.3, "#d7b25e"); bz.addColorStop(.5, "#fbe7ad"); bz.addColorStop(.75, "#b38936"); bz.addColorStop(1, "#6f511b"); }
+  c.fillStyle = bz; c.beginPath(); c.arc(0, 0, caseR * .975, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
+  c.strokeStyle = night ? "#1a1610" : "rgba(110,80,25,.6)"; c.lineWidth = Math.max(1, caseR * .01);
+  c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.stroke();
+  // Opaline dial: a soft, slightly grained warm white
+  const D = RI * .99;
+  const dg = c.createRadialGradient(-D * .15, -D * .25, D * .05, 0, 0, D);
+  if (night) { dg.addColorStop(0, "#15161a"); dg.addColorStop(1, "#0a0b0d"); }
+  else { dg.addColorStop(0, "#fbfaf6"); dg.addColorStop(.7, "#f1eee7"); dg.addColorStop(1, "#e0dcd2"); }
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
+  if (!night && !opts.icon) { c.save(); c.globalAlpha = .35; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.clip(); c.fillStyle = grain(c); c.fillRect(-D, -D, D * 2, D * 2); c.restore(); }
+  // Fine railway minute track near the edge
+  const ink = night ? "#3a3b3f" : "#2b2a28";
+  c.strokeStyle = ink; c.lineWidth = Math.max(.6, D * .005);
+  c.beginPath(); c.arc(0, 0, D * .955, 0, TAU); c.stroke();
+  c.beginPath(); c.arc(0, 0, D * .91, 0, TAU); c.stroke();
+  c.fillStyle = ink;
+  for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-D * .003, -D * .955, D * .006, D * .045); c.restore(); }
+  // Applied faceted gold batons; the 12 is doubled; 6 gives way to the small seconds
+  const glow = night ? "#9fd4ff" : null;
+  for (let i = 0; i < 12; i++) {
+    if (i === 6 && !opts.icon) continue;
+    c.save(); c.rotate(i / 12 * TAU);
+    const pair = i === 0 ? [-.03, .03] : [0];
+    for (const off of pair) {
+      const wd = D * (i === 0 ? .03 : .036), r1 = D * .88, r0 = D * (i % 3 === 0 ? .66 : .7);
+      c.fillStyle = night ? "#2a2418" : metal(c, D * off - wd, 0, D * off + wd, 0, GOLD);
+      c.beginPath(); c.moveTo(D * off - wd / 2, -r1); c.lineTo(D * off + wd / 2, -r1); c.lineTo(D * off + wd / 2, -r0); c.lineTo(D * off, -r0 + wd * .6); c.lineTo(D * off - wd / 2, -r0); c.closePath(); c.fill();
+      if (!night) { c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(D * off - wd / 2, -r1, wd / 2, r1 - r0); }
+      else { c.fillStyle = glow; c.shadowColor = glow; c.shadowBlur = D * .03; c.fillRect(D * off - wd * .12, -r1 + D * .02, wd * .24, r1 - r0 - D * .05); c.shadowBlur = 0; }
+    }
+    c.restore();
+  }
+  // Small seconds at 6: a sunk ring with its own track
+  const sy = D * .48, sr = D * .2;
+  if (!opts.icon) {
+    const sg = c.createRadialGradient(0, sy - sr * .3, sr * .1, 0, sy, sr);
+    if (night) { sg.addColorStop(0, "#121316"); sg.addColorStop(1, "#08090a"); } else { sg.addColorStop(0, "#efece5"); sg.addColorStop(1, "#e2ded4"); }
+    c.fillStyle = sg; c.beginPath(); c.arc(0, sy, sr, 0, TAU); c.fill();
+    if (!night) { c.strokeStyle = "rgba(0,0,0,.08)"; c.lineWidth = 1; for (let r = sr * .2; r < sr; r += sr * .09) { c.beginPath(); c.arc(0, sy, r, 0, TAU); c.stroke(); } }
+    c.strokeStyle = ink; c.lineWidth = Math.max(.6, D * .004); c.beginPath(); c.arc(0, sy, sr, 0, TAU); c.stroke();
+    c.fillStyle = ink;
+    for (let k = 0; k < 60; k++) { c.save(); c.translate(0, sy); c.rotate(k / 60 * TAU); const big = k % 15 === 0, mid = k % 5 === 0; c.fillRect(-D * .0025, -sr * .96, D * .005, sr * (big ? .22 : mid ? .14 : .07)); c.restore(); }
+    // Name and the line at the bottom
+    if (!night) {
+      c.fillStyle = "#1f1e1c"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = "400 " + Math.round(D * .1) + "px 'Libre Caslon Text', Georgia, serif";
+      c.fillText("Lemano", 0, -D * .42);
+      c.font = "500 " + Math.round(D * .036) + "px 'Saira', sans-serif";
+      c.fillText("G I N E V R A", 0, -D * .32);
+      c.font = "500 " + Math.round(D * .03) + "px 'Saira', sans-serif";
+      c.fillText("C A R I C A   M A N U A L E", 0, D * .8);
+    }
+  }
+  // Gold dauphine hands: two facets, one lit and one in shade
+  const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / (1000 / 6)) / 6;
+  const min = d.getMinutes() + d.getSeconds() / 60;
+  const hr = (d.getHours() % 12) + min / 60;
+  const dauphine = (a, len, wd) => {
+    c.save(); c.rotate(a);
+    c.shadowColor = "rgba(0,0,0,.3)"; c.shadowBlur = wd * .5; c.shadowOffsetX = wd * .15; c.shadowOffsetY = wd * .2;
+    c.fillStyle = night ? "#2a2418" : goldSolid;
+    c.beginPath(); c.moveTo(0, wd * 1.2); c.lineTo(-wd / 2, -len * .1); c.lineTo(0, -len); c.lineTo(wd / 2, -len * .1); c.closePath(); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+    if (!night) {
+      c.fillStyle = "#fff0c0"; c.beginPath(); c.moveTo(0, wd * 1.2); c.lineTo(-wd / 2, -len * .1); c.lineTo(0, -len); c.closePath(); c.fill();
+      c.fillStyle = "#9c7425"; c.beginPath(); c.moveTo(0, wd * 1.2); c.lineTo(wd / 2, -len * .1); c.lineTo(0, -len); c.closePath(); c.fill();
+    } else {
+      c.fillStyle = glow; c.shadowColor = glow; c.shadowBlur = wd;
+      c.beginPath(); c.moveTo(0, -len * .2); c.lineTo(-wd * .12, -len * .3); c.lineTo(0, -len * .85); c.lineTo(wd * .12, -len * .3); c.closePath(); c.fill(); c.shadowBlur = 0;
+    }
+    c.restore();
+  };
+  dauphine(hr / 12 * TAU, D * .56, D * .075);
+  dauphine(min / 60 * TAU, D * .84, D * .06);
+  if (!opts.icon) {
+    c.save(); c.translate(0, sy); c.rotate(sec / 60 * TAU);
+    c.strokeStyle = night ? "#3a3326" : goldSolid; c.lineWidth = Math.max(1, D * .009); c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, sr * .25); c.lineTo(0, -sr * .92); c.stroke();
+    c.restore();
+    c.fillStyle = night ? "#2a2418" : metal(c, -D * .02, sy - D * .02, D * .02, sy + D * .02, GOLD); c.beginPath(); c.arc(0, sy, D * .018, 0, TAU); c.fill();
+  }
+  c.fillStyle = night ? "#2a2418" : metal(c, -D * .04, -D * .04, D * .04, D * .04, GOLD);
+  c.beginPath(); c.arc(0, 0, D * .035, 0, TAU); c.fill();
+  if (!opts.icon) {   // domed sapphire: a broad soft highlight
+    const rg = c.createLinearGradient(-D, -D, D * .4, D * .4);
+    rg.addColorStop(0, "rgba(255,255,255,.2)"); rg.addColorStop(.45, "rgba(255,255,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+
 function octPath(c, R, rc) {
   // rounded octagon with flats at 12, 3, 6, 9 and the diagonals
   const pts = [];
@@ -2627,7 +2778,7 @@ function draw(c, w, h, d, opts = {}) {
   if (!window.cassettoDial || iconDraw) { drawModel(c, w, h, d, opts); iconDraw = false; return; }
   const g = geom(w, h);
   c.clearRect(0, 0, w, h); c.save();
-  c.beginPath(); c.arc(g.cx, g.cy, g.caseR * (model === "faro" ? .95 : model === "argonauta" ? .9 : 1), 0, TAU); c.clip();
+  c.beginPath(); c.arc(g.cx, g.cy, g.caseR * (model === "faro" ? .95 : model === "argonauta" ? .9 : model === "lemano" ? .9 : 1), 0, TAU); c.clip();
   drawModel(c, w, h, d, opts);
   c.restore();
 }
@@ -2637,6 +2788,7 @@ function drawModel(c, w, h, d, opts) {
   if (model === "argonauta") return drawArgonauta(c, w, h, d, opts);
   if (model === "faro") return drawFaro(c, w, h, d, opts);
   if (model === "perla") return drawPerla(c, w, h, d, opts);
+  if (model === "lemano") return drawLemano(c, w, h, d, opts);
   if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
   if (model === "scandaglio") return drawScand(c, w, h, d, opts);
