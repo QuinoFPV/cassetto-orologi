@@ -329,8 +329,8 @@ const MODELS = {
   abisso: { steps: 60, label: "Abisso 2000", note: "acciaio · ghiera da 60 scatti" },
   bronzo: { steps: 120, label: "Tridente bronzo", note: "bronzo · ghiera zaffiro da 120 scatti" },
   acciaio: { steps: 120, label: "Tridente blu", note: "acciaio · ghiera zaffiro da 120 scatti" },
-  safenero: { steps: 60, label: "Abisso 42 nero", note: "ghiera esterna che fa girare l'anello interno sotto il vetro · 60 scatti" },
-  safeargento: { steps: 60, label: "Abisso 42 argento", note: "quadrante argentato · ghiera esterna e anello interno · 60 scatti" },
+  safenero: { steps: 60, label: "Abisso 42 nero", note: "design dell'Abisso 2000 · quadrante nero soleil · ghiera nera con il primo quarto verde · 300 m · 60 scatti" },
+  safeargento: { steps: 60, label: "Abisso 42 argento", note: "design dell'Abisso 2000 · quadrante argentato soleil · ghiera nera con il primo quarto verde · 300 m · 60 scatti" },
   scandaglio: { steps: 120, label: "Scandaglio", note: "ghiera in zaffiro bombato · data tra le 4 e le 5 · 50 braccia = 91 metri" },
   t3500: { steps: 120, label: "Prometeo 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
   batiscafo: { steps: 60, label: "Batiscafo 2000", note: "nero e giallo · ghiera con i primi 15 minuti gialli e scala dei minuti a puntini · lancetta dei minuti gialla · datario alle 3 · caucciù nero · 60 scatti" },
@@ -399,7 +399,13 @@ function hand(c, a, len, back, wd, fill, edge, glow, tip) {
   c.restore();
 }
 
-function drawAbisso(c, w, h, d, opts = {}) {
+// Colour sets on the Abisso 2000 design: the original yellow, and the two Abisso 42 dials
+const ABISSO_PAL = {
+  abisso: { acc: YEL, tick: YEL, minHand: YEL, minEdge: "#7d700c", secOut: "#d9dcdf", secCore: "#0b0c0e", secTip: YEL, dial: ["#202226", "#0c0d0f"], ink: "#f3f4f1", handEdge: "#80868c", depth: "2000 METRI", depthC: YEL, sunray: false },
+  safenero: { acc: "#bff5c9", tick: "#d9dcd8", minHand: "#eef3ea", minEdge: "#80868c", secOut: "#e3e7eb", secCore: "#0b0c0e", secTip: "#e3e7eb", dial: ["#24262a", "#0b0c0e"], ink: "#f1f2ee", handEdge: "#80868c", depth: "300 METRI", depthC: "#bff5c9", sunray: true },
+  safeargento: { acc: "#bff5c9", tick: "#2a2d31", minHand: "#fbfbf6", minEdge: "#3a3f45", secOut: "#1c1f23", secCore: "#1c1f23", secTip: YEL, dial: ["#f1f2f0", "#c4c8cc"], ink: "#16181b", handEdge: "#3a3f45", depth: "300 METRI", depthC: "#1f7a45", sunray: true },
+};
+function drawAbisso(c, w, h, d, opts = {}, P = ABISSO_PAL.abisso) {
   const g = geom(w, h);
   const { cx, cy, caseR, bzO, bzI, dial } = g;
   const night = !opts.icon && lumeActive(d);
@@ -455,7 +461,7 @@ function drawAbisso(c, w, h, d, opts = {}) {
   c.beginPath(); c.arc(0, 0, bzO, 0, TAU); c.arc(0, 0, bzI, 0, TAU, true); c.fill("evenodd");
   // yellow first quarter, from just after the triangle to 15
   const a0 = -Math.PI / 2 + TAU / 60 * 1.2, a1 = -Math.PI / 2 + TAU / 4 + TAU / 60 * .6;
-  c.fillStyle = YEL;
+  c.fillStyle = P.acc;
   c.beginPath(); c.arc(0, 0, bzO * .975, a0, a1); c.arc(0, 0, bzI * 1.015, a1, a0, true); c.closePath(); c.fill();
   // dotted minute track inside the yellow
   c.fillStyle = BLK;
@@ -477,8 +483,8 @@ function drawAbisso(c, w, h, d, opts = {}) {
     if (m > 15) c.fillRect(-caseR * .028, -bzI * 1.05, caseR * .056, caseR * .016);  // the bar under each number
     c.restore();
   }
-  // zero triangle, yellow on black
-  c.fillStyle = YEL;
+  // zero triangle, in the accent colour on black
+  c.fillStyle = P.acc;
   c.beginPath(); c.moveTo(-caseR * .065, -bzO * .96); c.lineTo(caseR * .065, -bzO * .96); c.lineTo(0, -bzO * .96 + caseR * .11); c.closePath(); c.fill();
   c.strokeStyle = BLK; c.lineWidth = caseR * .006; c.stroke();
   c.restore();
@@ -490,14 +496,19 @@ function drawAbisso(c, w, h, d, opts = {}) {
   c.fillStyle = "#050607"; c.beginPath(); c.arc(0, 0, bzI, 0, TAU); c.fill();
   c.strokeStyle = "#2b3036"; c.lineWidth = caseR * .008; c.beginPath(); c.arc(0, 0, dial * 1.02, 0, TAU); c.stroke();
   const dg = c.createRadialGradient(0, -dial * .3, dial * .05, 0, 0, dial);
-  dg.addColorStop(0, night ? "#060708" : "#202226"); dg.addColorStop(1, night ? "#020303" : "#0c0d0f");
+  dg.addColorStop(0, night ? "#060708" : P.dial[0]); dg.addColorStop(1, night ? "#020303" : P.dial[1]);
   c.fillStyle = dg; c.beginPath(); c.arc(0, 0, dial, 0, TAU); c.fill();
+  if (P.sunray && !night) {   // sunray brushing, as on the Abisso 42 dials
+    c.save(); c.beginPath(); c.arc(0, 0, dial, 0, TAU); c.clip();
+    for (let i = 0; i < 180; i++) { c.save(); c.rotate(i / 180 * TAU); c.fillStyle = i % 2 ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.035)"; c.fillRect(-dial * .006, -dial, dial * .012, dial); c.restore(); }
+    c.restore();
+  }
 
   // Yellow minute ticks, white-ish at the hours
   c.globalAlpha = night ? .22 : 1;
   for (let m = 0; m < 60; m++) {
     if (m % 5 === 0) continue;
-    c.save(); c.rotate(m / 60 * TAU); c.fillStyle = YEL;
+    c.save(); c.rotate(m / 60 * TAU); c.fillStyle = P.tick;
     c.fillRect(-dial * .01, -dial * .955, dial * .02, dial * .11); c.restore();
   }
   c.globalAlpha = 1;
@@ -519,15 +530,15 @@ function drawAbisso(c, w, h, d, opts = {}) {
     c.textAlign = "center"; c.textBaseline = "middle";
     c.fillText(String(d.getDate()), dx, dial * .006);
     if (!night) {
-      c.fillStyle = WHITE;
+      c.fillStyle = P.ink;
       c.font = "700 " + Math.round(dial * .15) + "px 'Libre Caslon Text', Georgia, serif";
       c.fillText("ABISSO", 0, -dial * .47);
       c.font = "600 " + Math.round(dial * .05) + "px 'Saira', sans-serif";
       c.fillText("A U T O M A T I C O", 0, -dial * .34);
       c.font = "600 " + Math.round(dial * .085) + "px 'Saira Semi Condensed', sans-serif";
       c.fillText("PROFONDO", 0, dial * .36);
-      c.fillStyle = YEL; c.font = "700 " + Math.round(dial * .085) + "px 'Saira Semi Condensed', sans-serif";
-      c.fillText("2000 METRI", 0, dial * .46);
+      c.fillStyle = P.depthC; c.font = "700 " + Math.round(dial * .085) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText(P.depth, 0, dial * .46);
     }
   }
 
@@ -535,16 +546,16 @@ function drawAbisso(c, w, h, d, opts = {}) {
   const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / 125) / 8;
   const min = d.getMinutes() + d.getSeconds() / 60;
   const hr = (d.getHours() % 12) + min / 60;
-  hand(c, hr / 12 * TAU, dial * .66, dial * .02, dial * .11, lume, "#80868c", night, true);     // white pointed hour hand
-  hand(c, min / 60 * TAU, dial * .9, dial * .02, dial * .085, night ? lume : YEL, night ? lume : "#7d700c", night, false); // flat-ended yellow minute hand
+  hand(c, hr / 12 * TAU, dial * .66, dial * .02, dial * .11, lume, P.handEdge, night, true);     // white pointed hour hand
+  hand(c, min / 60 * TAU, dial * .9, dial * .02, dial * .085, night ? lume : P.minHand, night ? lume : P.minEdge, night, false); // flat-ended yellow minute hand
   if (!opts.icon) {
     c.save(); c.rotate(sec / 60 * TAU);
-    c.strokeStyle = night ? "#4b5650" : "#d9dcdf"; c.lineWidth = dial * .02; c.lineCap = "round";
+    c.strokeStyle = night ? "#4b5650" : P.secOut; c.lineWidth = dial * .02; c.lineCap = "round";
     c.beginPath(); c.moveTo(0, dial * .3); c.lineTo(0, -dial * .95); c.stroke();
-    c.strokeStyle = BLK; c.lineWidth = dial * .01;
+    c.strokeStyle = P.secCore; c.lineWidth = dial * .01;
     c.beginPath(); c.moveTo(0, dial * .29); c.lineTo(0, -dial * .94); c.stroke();
     c.lineWidth = dial * .045; c.beginPath(); c.moveTo(0, dial * .29); c.lineTo(0, dial * .12); c.stroke();
-    c.fillStyle = night ? lume : YEL;
+    c.fillStyle = night ? lume : P.secTip;
     if (night) { c.shadowColor = lume; c.shadowBlur = dial * .06; }
     c.beginPath(); c.moveTo(0, -dial * .9); c.lineTo(-dial * .035, -dial * .8); c.lineTo(dial * .035, -dial * .8); c.closePath(); c.fill();
     c.restore();
@@ -2641,7 +2652,7 @@ function drawModel(c, w, h, d, opts) {
   if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
   if (model === "scandaglio") return drawScand(c, w, h, d, opts);
-  if (model === "safenero" || model === "safeargento") return drawSafe(c, w, h, d, opts, model === "safeargento");
+  if (model === "safenero" || model === "safeargento") return drawAbisso(c, w, h, d, opts, ABISSO_PAL[model]);
   if (model === "marea" || model === "mareacrono") return drawMarea(c, w, h, d, opts, model === "mareacrono");
   if (model === "corallo" || model === "smeraldo") return drawCorallo(c, w, h, d, opts, model === "smeraldo");
   if (model === "abisso") drawAbisso(c, w, h, d, opts); else drawTridente(c, w, h, d, opts, model);
