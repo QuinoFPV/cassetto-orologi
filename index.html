@@ -46,6 +46,46 @@ button.main { background: var(--yellow); color: #121006; border-color: var(--yel
 button:disabled{opacity:.35;cursor:default}
 
 [hidden] { display: none !important; }
+/* header: the three drawers and the gear */
+.top { position: relative; display: flex; justify-content: center; align-items: center; padding: 14px 64px 0; }
+.top .tabs { padding: 0; }
+#gear { position: absolute; right: max(14px, 3vw); top: 14px; width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
+#gear svg { width: 22px; height: 22px; }
+#gear[aria-expanded="true"] { background: var(--ink); color: #0a0c0f; }
+@media (max-width: 600px) { .top { padding: 10px 58px 0 8px; } .top .tabs { flex: 1; } .top .tabs button { min-width: 0; flex: 1; padding: 0 6px; } #gear { top: 10px; right: 8px; } }
+/* model strip: cards with a live thumbnail */
+.pick { display: block; padding: 12px 0 0; }
+.stripwrap { position: relative; }
+.strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 4px max(16px, 4vw) 6px; position: relative; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
+.strip::-webkit-scrollbar { display: none; }
+.strip > :first-child { margin-left: auto; } .strip > :last-child { margin-right: auto; }
+.pick .card { flex: 0 0 auto; width: 92px; min-height: 0; padding: 8px 4px 9px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; scroll-snap-align: center; line-height: 1.15; text-align: center; }
+.pick .card canvas { width: 64px; height: 64px; display: block; }
+.pick .card span { font-size: 12.5px; font-weight: 600; }
+.pick .card small { font-size: 11px; color: var(--mute); }
+.pick .card[aria-pressed="true"] { background: #1f262e; color: var(--ink); border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow) inset; font-weight: 600; }
+#secC .pick .card[aria-pressed="true"] { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+.arr { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 36px; min-height: 36px; height: 36px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; background: rgba(20,24,29,.92); }
+.arr.l { left: 6px; } .arr.r { right: 6px; }
+.stripwrap.atl .arr.l, .stripwrap.atr .arr.r { opacity: 0; pointer-events: none; }
+@media (hover: none), (max-width: 600px) { .arr { display: none; } }
+.pick > span { display: block; text-align: center; color: var(--mute); font-size: 13px; padding: 2px 16px 0; min-height: 1.5em; }
+/* settings sheet */
+.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,0); transition: background .2s; }
+.sheet.on { background: rgba(0,0,0,.55); }
+.sheet .panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 82vh; overflow-y: auto; background: #12161b; border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 6px 16px calc(18px + env(safe-area-inset-bottom)); transform: translateY(100%); transition: transform .2s ease-out; }
+.sheet.on .panel { transform: none; }
+@media (min-width: 700px) { .sheet .panel { left: 50%; right: auto; bottom: auto; top: 50%; width: 420px; border-radius: 20px; border-bottom: 1px solid var(--line); transform: translate(-50%, -46%); opacity: 0; transition: transform .2s, opacity .2s; } .sheet.on .panel { transform: translate(-50%, -50%); opacity: 1; } }
+.shead { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 4px; position: sticky; top: 0; background: #12161b; }
+.shead b { font: 600 17px "Saira Semi Condensed", sans-serif; }
+.shead button { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+.grp h3 { margin: 14px 2px 6px; font: 600 12px "Saira", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.grp .row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; text-align: left; margin-bottom: 6px; min-height: 50px; border-radius: 12px; }
+.grp .row em { font-style: normal; font-size: 13px; color: var(--mute); background: #1c2228; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+#setS .row:first-of-type em, #setS .dial-on em, #setS #sound em { color: var(--yellow); }
+#setC #c-lume em, #setC .dial-on em, #setC #c-sound em { color: var(--amber); }
+body.solo .top, html.widget .top { display: none !important; }
+
 :root { --amber: #f2a93b; }
 .sec { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .tabs { display: flex; justify-content: center; gap: 0; padding: 14px 16px 0; }
@@ -79,12 +119,7 @@ html.widget body:hover #wbar { opacity: 1; }
 #wbar span { font-size: 11px; color: #c9ced4; background: rgba(20,24,29,.7); padding: 2px 8px; border-radius: 6px; }
 #wmsg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: #2a1d10; color: #f6d9b0; border: 1px solid #6b4a20; padding: 8px 14px; border-radius: 10px; font-size: 13px; z-index: 7; max-width: 90vw; text-align: center; }
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-.pickrow { display: contents; }
 @media (max-width: 600px) {
-  .pick { padding-top: 10px; }
-  .pickrow { display: flex; gap: 8px; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px 4px; scroll-padding: 0 40px; }
-  .pickrow::-webkit-scrollbar { display: none; }
-  .pickrow button { flex: 0 0 auto; }
   .stage { min-height: 300px; }
   .bar { gap: 8px 10px; padding-top: 6px; }
 }
@@ -94,32 +129,35 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 <button id="soloExit" type="button">Mostra i comandi</button>
 <div id="wbar"><span>trascina qui</span><button type="button" id="wexit">Esci dal widget</button></div>
 <div id="wmsg" hidden></div>
-<div class="tabs" role="tablist" aria-label="Scegli il cassetto">
+<header class="top"><div class="tabs" role="tablist" aria-label="Scegli il cassetto">
   <button type="button" role="tab" id="tabS" aria-controls="secS">Subacquei</button>
   <button type="button" role="tab" id="tabC" aria-controls="secC">Cronografi</button>
   <button type="button" role="tab" id="tabM" aria-controls="secM">Meridiana</button>
 </div>
+  <button type="button" id="gear" aria-haspopup="dialog" aria-controls="settings" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></header>
 <section class="sec" id="secS" role="tabpanel" aria-labelledby="tabS">
 <nav class="pick" aria-label="Scegli l'orologio">
-<div class="pickrow">  <button type="button" data-m="abisso">Abisso 2000</button>
-  <button type="button" data-m="safenero">Abisso 42 nero</button>
-  <button type="button" data-m="safeargento">Abisso 42 argento</button>
-  <button type="button" data-m="bronzo">Tridente bronzo</button>
-  <button type="button" data-m="acciaio">Tridente blu</button>
-  <button type="button" data-m="t3500">Prometeo 3500</button>
-  <button type="button" data-m="batiscafo">Batiscafo 2000</button>
-  <button type="button" data-m="corallo">Corallo 300</button>
-  <button type="button" data-m="smeraldo">Smeraldo 300</button>
-  <button type="button" data-m="marea">Marea 300</button>
-  <button type="button" data-m="scandaglio">Scandaglio</button>
-  <button type="button" data-m="fondalenero">Fondale nero</button>
-  <button type="button" data-m="fondaleblu">Fondale blu</button>
-  <button type="button" data-m="ancora">Ancora 300</button>
-  <button type="button" data-m="mareacrono">Marea Crono</button>
-  <button type="button" data-m="argonauta">Argonauta 40</button>
-  <button type="button" data-m="faro">Faro Marina</button>
-  <button type="button" data-m="perla">Perla 300</button>
-</div>
+  <div class="stripwrap"><button type="button" class="arr l" aria-label="Modelli precedenti" tabindex="-1">‹</button>
+  <div class="strip">
+    <button type="button" class="card" data-m="abisso"><canvas aria-hidden="true"></canvas><span>Abisso 2000</span></button>
+    <button type="button" class="card" data-m="safenero"><canvas aria-hidden="true"></canvas><span>Abisso 42 nero</span></button>
+    <button type="button" class="card" data-m="safeargento"><canvas aria-hidden="true"></canvas><span>Abisso 42 argento</span></button>
+    <button type="button" class="card" data-m="bronzo"><canvas aria-hidden="true"></canvas><span>Tridente bronzo</span></button>
+    <button type="button" class="card" data-m="acciaio"><canvas aria-hidden="true"></canvas><span>Tridente blu</span></button>
+    <button type="button" class="card" data-m="t3500"><canvas aria-hidden="true"></canvas><span>Prometeo 3500</span></button>
+    <button type="button" class="card" data-m="batiscafo"><canvas aria-hidden="true"></canvas><span>Batiscafo 2000</span></button>
+    <button type="button" class="card" data-m="corallo"><canvas aria-hidden="true"></canvas><span>Corallo 300</span></button>
+    <button type="button" class="card" data-m="smeraldo"><canvas aria-hidden="true"></canvas><span>Smeraldo 300</span></button>
+    <button type="button" class="card" data-m="marea"><canvas aria-hidden="true"></canvas><span>Marea 300</span></button>
+    <button type="button" class="card" data-m="scandaglio"><canvas aria-hidden="true"></canvas><span>Scandaglio</span></button>
+    <button type="button" class="card" data-m="fondalenero"><canvas aria-hidden="true"></canvas><span>Fondale nero</span></button>
+    <button type="button" class="card" data-m="fondaleblu"><canvas aria-hidden="true"></canvas><span>Fondale blu</span></button>
+    <button type="button" class="card" data-m="ancora"><canvas aria-hidden="true"></canvas><span>Ancora 300</span></button>
+    <button type="button" class="card" data-m="mareacrono"><canvas aria-hidden="true"></canvas><span>Marea Crono</span></button>
+    <button type="button" class="card" data-m="argonauta"><canvas aria-hidden="true"></canvas><span>Argonauta 40</span></button>
+    <button type="button" class="card" data-m="faro"><canvas aria-hidden="true"></canvas><span>Faro Marina</span></button>
+    <button type="button" class="card" data-m="perla"><canvas aria-hidden="true"></canvas><span>Perla 300</span></button>
+  </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="mnote"></span>
 </nav>
 <div class="stage"><canvas id="watch" tabindex="0" role="img" aria-label="Orologio subacqueo: trascina la ghiera in senso antiorario per segnare l'inizio dell'immersione"></canvas></div>
@@ -129,26 +167,22 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   <button id="reset" type="button">Ghiera a zero</button>
   <button id="crono" type="button" hidden>Crono: avvia</button>
   <button id="cronoz" type="button" hidden>Azzera crono</button>
-  <button id="lume" type="button">Luminescenza: spenta</button>
-  <button id="sound" type="button">Clic: sì</button>
-  <button class="widget-on" type="button" hidden title="Finestrella senza bordi, sempre in primo piano">Widget sul desktop</button>
-  <button class="solo-on" type="button" title="Mostra solo l'orologio (Esc per tornare)">Solo orologio</button>
-  <button class="dial-on" type="button" title="Nasconde cinturino, anse e corona: resta solo la cassa col quadrante">Solo quadrante: no</button>
-  <button id="install" type="button" hidden>Installa come app</button>
   <p class="hint">Trascina la ghiera, o usa la freccia sinistra: gira solo in senso antiorario, come sui veri orologi da sub, così un urto può solo accorciare il tempo segnato, mai allungarlo.</p>
 </div>
 </section>
 <section class="sec" id="secC" role="tabpanel" aria-labelledby="tabC" hidden>
 <nav class="pick" aria-label="Scegli il cronografo">
-<div class="pickrow">  <button type="button" data-m="ala">Ala · regolo</button>
-  <button type="button" data-m="pista">Pista · tachimetro</button>
-  <button type="button" data-m="orbita">Orbita · lunare</button>
-  <button type="button" data-m="cosmob">Cosmo bianco</button>
-  <button type="button" data-m="cosmon">Cosmo nero</button>
-  <button type="button" data-m="riviera">Riviera · quadrato</button>
-  <button type="button" data-m="mono">Monopulsante · pulsometro</button>
-  <button type="button" data-m="ratt">Rattrapante · telemetro</button>
-</div>
+  <div class="stripwrap"><button type="button" class="arr l" aria-label="Modelli precedenti" tabindex="-1">‹</button>
+  <div class="strip">
+    <button type="button" class="card" data-m="ala"><canvas aria-hidden="true"></canvas><span>Ala</span><small>regolo</small></button>
+    <button type="button" class="card" data-m="pista"><canvas aria-hidden="true"></canvas><span>Pista</span><small>tachimetro</small></button>
+    <button type="button" class="card" data-m="orbita"><canvas aria-hidden="true"></canvas><span>Orbita</span><small>lunare</small></button>
+    <button type="button" class="card" data-m="cosmob"><canvas aria-hidden="true"></canvas><span>Cosmo bianco</span></button>
+    <button type="button" class="card" data-m="cosmon"><canvas aria-hidden="true"></canvas><span>Cosmo nero</span></button>
+    <button type="button" class="card" data-m="riviera"><canvas aria-hidden="true"></canvas><span>Riviera</span><small>quadrato</small></button>
+    <button type="button" class="card" data-m="mono"><canvas aria-hidden="true"></canvas><span>Monopulsante</span><small>pulsometro</small></button>
+    <button type="button" class="card" data-m="ratt"><canvas aria-hidden="true"></canvas><span>Rattrapante</span><small>telemetro</small></button>
+  </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="c-mnote"></span>
 </nav>
 <div class="stage"><canvas id="c-watch" tabindex="0" role="img" aria-label="Cronografo: premi i pulsanti sulla cassa o usa i tasti sotto"></canvas></div>
@@ -158,17 +192,83 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   <button class="main" id="c-bA" type="button">Avvia</button>
   <button id="c-bB" type="button">Azzera</button>
   <button id="c-bS" type="button" hidden>Rattrapante</button>
-  <button id="c-lume" type="button">Luminescenza: spenta</button>
-  <button id="c-sound" type="button">Clic: sì</button>
-  <button class="widget-on" type="button" hidden title="Finestrella senza bordi, sempre in primo piano">Widget sul desktop</button>
-  <button class="solo-on" type="button" title="Mostra solo l'orologio (Esc per tornare)">Solo orologio</button>
-  <button class="dial-on" type="button" title="Nasconde cinturino, anse e corona: resta solo la cassa col quadrante">Solo quadrante: no</button>
   <p class="hint" id="c-hint"></p>
 </div>
 </section>
+<div id="settings" class="sheet" hidden>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="shead"><b id="setTitle">Impostazioni</b><button type="button" id="setClose" aria-label="Chiudi le impostazioni">✕</button></div>
+  <div class="grp" id="setS">
+    <h3>Quadrante</h3>
+    <button id="lume" type="button" class="row"><span>Luminescenza</span><em>spenta</em></button>
+    <button class="dial-on row" type="button"><span>Solo quadrante</span><em>no</em></button>
+    <h3>Suoni</h3>
+    <button id="sound" type="button" class="row"><span>Clic dei comandi</span><em>sì</em></button>
+    <h3>Vista</h3>
+    <button class="solo-on row" type="button"><span>Mostra solo l'orologio</span><em>Esc per tornare</em></button>
+    <button class="widget-on row" type="button" hidden><span>Widget sul desktop</span><em>sempre in primo piano</em></button>
+    <button id="install" type="button" class="row" hidden><span>Installa come app</span><em>sul Mac o sul PC</em></button>
+  </div>
+  <div class="grp" id="setC">
+    <h3>Quadrante</h3>
+    <button id="c-lume" type="button" class="row"><span>Luminescenza</span><em>spenta</em></button>
+    <button class="dial-on row" type="button"><span>Solo quadrante</span><em>no</em></button>
+    <h3>Suoni</h3>
+    <button id="c-sound" type="button" class="row"><span>Clic dei comandi</span><em>sì</em></button>
+    <h3>Vista</h3>
+    <button class="solo-on row" type="button"><span>Mostra solo l'orologio</span><em>Esc per tornare</em></button>
+    <button class="widget-on row" type="button" hidden><span>Widget sul desktop</span><em>sempre in primo piano</em></button>
+  </div>
+</div>
+</div>
 <section class="sec" id="secM" role="tabpanel" aria-labelledby="tabM" hidden>
 <iframe id="meriFrame" title="Meridiana: il sole, le ore e il cielo di oggi"></iframe>
 </section>
+<script>
+{
+  // a small square canvas, the watch head scaled up to fill it
+  window.cassettoThumb = (cv, paint) => {
+    const S = 64, dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== S * dpr) { cv.width = cv.height = S * dpr; }
+    const x = cv.getContext("2d");
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, S, S);
+    x.translate(S / 2, S / 2); x.scale(1.32, 1.32); x.translate(-S / 2, -S / 2);
+    try { paint(x, S); } catch (e) {}
+    x.setTransform(1, 0, 0, 1, 0, 0);
+  };
+  window.cassettoShowCard = (sec) => {
+    const b = document.querySelector("#" + sec + ' .card[aria-pressed="true"]'); if (!b) return;
+    const r = b.parentElement; r.scrollTo({ left: b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
+  };
+  document.querySelectorAll(".stripwrap").forEach((w) => {
+    const st = w.querySelector(".strip");
+    const upd = () => { w.classList.toggle("atl", st.scrollLeft < 4); w.classList.toggle("atr", st.scrollLeft + st.clientWidth > st.scrollWidth - 4); };
+    w.querySelector(".arr.l").onclick = () => st.scrollBy({ left: -st.clientWidth * .8, behavior: "smooth" });
+    w.querySelector(".arr.r").onclick = () => st.scrollBy({ left: st.clientWidth * .8, behavior: "smooth" });
+    st.addEventListener("scroll", upd, { passive: true }); new ResizeObserver(upd).observe(st); upd();
+    st.addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && st.scrollWidth > st.clientWidth) { st.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  });
+  // settings sheet: shows the group of the drawer you are in
+  const sheet = document.getElementById("settings"), gear = document.getElementById("gear");
+  let back = null;
+  const open = () => {
+    const sec = document.body.dataset.sec;
+    document.getElementById("setS").hidden = sec !== "sub"; document.getElementById("setC").hidden = sec !== "crono";
+    document.getElementById("setTitle").textContent = "Impostazioni · " + (sec === "crono" ? "Cronografi" : "Subacquei");
+    back = document.activeElement; sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add("on"));
+    gear.setAttribute("aria-expanded", "true"); document.getElementById("setClose").focus();
+  };
+  const close = () => { sheet.classList.remove("on"); gear.setAttribute("aria-expanded", "false"); setTimeout(() => { sheet.hidden = true; }, 200); if (back && back.focus) back.focus(); };
+  gear.onclick = () => (sheet.hidden ? open() : close());
+  document.getElementById("setClose").onclick = close;
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { e.stopImmediatePropagation(); close(); } }, true);
+  sheet.querySelectorAll(".solo-on, .widget-on").forEach((b) => b.addEventListener("click", close));
+  const gearVis = () => { gear.hidden = document.body.dataset.sec === "meri"; if (gear.hidden && !sheet.hidden) close(); };
+  window.addEventListener("cassetto-sec", gearVis);
+  window.cassettoGearVis = gearVis;
+}
+</script>
 <script>
 {
   const pick = (sec) => {
@@ -189,6 +289,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   document.getElementById("tabC").onclick = () => pick("crono");
   document.getElementById("tabM").onclick = () => pick("meri");
   pick(start === "crono" || start === "meri" ? start : "sub");
+  window.cassettoGearVis && window.cassettoGearVis();
   // "Solo orologio": hide everything but the watch
   let wakeT = 0;
   const setSolo = (on) => {
@@ -206,7 +307,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   // "Solo quadrante": draw only the round head (dial, bezel, case), no strap, lugs or crown
   const setDial = (on) => {
     window.cassettoDial = on;
-    document.querySelectorAll(".dial-on").forEach((b) => { b.textContent = "Solo quadrante: " + (on ? "sì" : "no"); b.setAttribute("aria-pressed", on); });
+    document.querySelectorAll(".dial-on").forEach((b) => { b.querySelector("em").textContent = on ? "sì" : "no"; b.setAttribute("aria-pressed", on); });
     try { localStorage.setItem("cassetto-quadrante", on ? "1" : "0"); } catch (e) {}
   };
   document.querySelectorAll(".dial-on").forEach((b) => b.onclick = () => setDial(!window.cassettoDial));
@@ -2616,7 +2717,8 @@ $("align").onclick = () => {
 };
 $("reset").onclick = () => { const needed = (STEPS - clicks) % STEPS; if (needed) turn(needed); };
 function showModel() {
-  document.querySelectorAll("#secS .pick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === model ? "true" : "false"));
+  document.querySelectorAll("#secS .card").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === model ? "true" : "false"));
+  window.cassettoShowCard && window.cassettoShowCard("secS");
   $("mnote").textContent = MODELS[model].note;
   $("align").disabled = $("reset").disabled = !!MODELS[model].fixed;
   const ch = !!MODELS[model].chrono; $("crono").hidden = !ch; $("cronoz").hidden = !ch;
@@ -2628,13 +2730,22 @@ $("crono").onclick = () => {
   store.set("chrono", chronoState); showModel();
 };
 $("cronoz").onclick = () => { if (chronoState.run) return; chronoState = { run: false, base: 0, acc: 0 }; store.set("chrono", chronoState); showModel(); };
-document.querySelectorAll("#secS .pick button").forEach((b) => b.onclick = () => {
+document.querySelectorAll("#secS .card").forEach((b) => b.onclick = () => {
   model = b.dataset.m; STEPS = MODELS[model].steps; clicks = (clicksBy[model] || 0) % STEPS;
   store.set("model", model); showModel(); iconMin = -1; updateIcon(); lastRead = 0;
 });
 showModel();
+function drawThumbs() {
+  const keep = { model, STEPS, clicks };
+  document.querySelectorAll("#secS .card").forEach((b) => {
+    model = b.dataset.m; STEPS = MODELS[model].steps; clicks = 0;
+    window.cassettoThumb(b.querySelector("canvas"), (x, S) => draw(x, S, S, new Date(), { icon: true }));
+  });
+  model = keep.model; STEPS = keep.STEPS; clicks = keep.clicks;
+}
+drawThumbs(); setInterval(drawThumbs, 30000);
 const lumeLabel = { auto: "auto", on: "accesa", off: "spenta" };
-function showToggles() { $("lume").textContent = "Luminescenza: " + lumeLabel[lumeMode]; $("sound").textContent = "Clic: " + (soundOn ? "sì" : "no"); }
+function showToggles() { $("lume").querySelector("em").textContent = lumeLabel[lumeMode]; $("sound").querySelector("em").textContent = soundOn ? "sì" : "no"; }
 $("lume").onclick = () => { lumeMode = { auto: "on", on: "off", off: "auto" }[lumeMode]; store.set("lume2", lumeMode); showToggles(); };
 $("sound").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); showToggles(); };
 showToggles();
@@ -3466,16 +3577,23 @@ function updateRead() {
   $("sc").textContent = v; $("sclbl").textContent = l;
 }
 function showModel() {
-  document.querySelectorAll("#secC .pick button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === model ? "true" : "false"));
+  document.querySelectorAll("#secC .card").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === model ? "true" : "false"));
+  window.cassettoShowCard && window.cassettoShowCard("secC");
   $("mnote").textContent = MODELS[model].note; $("hint").textContent = MODELS[model].hint;
   showButtons(); updateRead();
 }
-document.querySelectorAll("#secC .pick button").forEach((b) => b.onclick = () => { model = b.dataset.m; store.set("model", model); showModel(); iconMin = -1; updateIcon(); });
+document.querySelectorAll("#secC .card").forEach((b) => b.onclick = () => { model = b.dataset.m; store.set("model", model); showModel(); iconMin = -1; updateIcon(); });
 const lumeLabel = { auto: "auto", on: "accesa", off: "spenta" };
-function showToggles() { $("lume").textContent = "Luminescenza: " + lumeLabel[lumeMode]; $("sound").textContent = "Clic: " + (soundOn ? "sì" : "no"); }
+function showToggles() { $("lume").querySelector("em").textContent = lumeLabel[lumeMode]; $("sound").querySelector("em").textContent = soundOn ? "sì" : "no"; }
 $("lume").onclick = () => { lumeMode = { auto: "on", on: "off", off: "auto" }[lumeMode]; store.set("lume2", lumeMode); showToggles(); };
 $("sound").onclick = () => { soundOn = !soundOn; store.set("sound", soundOn); showToggles(); };
 showToggles(); showModel();
+function drawThumbs() {
+  const keep = model;
+  document.querySelectorAll("#secC .card").forEach((b) => { model = b.dataset.m; window.cassettoThumb(b.querySelector("canvas"), (x, S) => draw(x, S, S, new Date(), { icon: true })); });
+  model = keep;
+}
+drawThumbs(); setInterval(drawThumbs, 30000);
 
 let lastRead = 0;
 function frame() {
@@ -3509,12 +3627,6 @@ async function initDesktop() {
 window.addEventListener("cassetto-sec", () => { iconMin = -1; updateIcon(); resize(); });
 initDesktop().catch(() => {});
 }
-</script>
-<script>
-// keep the chosen model visible in the strip
-const showPick = () => document.querySelectorAll('.pickrow button[aria-pressed="true"]').forEach((b) => { const r = b.parentElement; r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; });
-document.addEventListener("click", (e) => { if (e.target.closest(".pickrow button, .tabs button")) setTimeout(showPick, 0); });
-window.addEventListener("load", () => setTimeout(showPick, 50));
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
