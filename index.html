@@ -2215,39 +2215,35 @@ function drawPerla(c, w, h, d, opts) {
   c.fillStyle = dome; c.beginPath(); c.arc(0, 0, RB, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
   c.strokeStyle = night ? "#30353a" : "rgba(255,255,255,.8)"; c.lineWidth = Math.max(1, caseR * .008);
   c.beginPath(); c.arc(0, 0, RB, 0, TAU); c.stroke();
-  // White chapter ring with black minute marks and small black bars at the hours
+  // One mother-of-pearl dial right to the edge; the minute track is printed on it, fine and discreet
   const D = RI * .985;
-  c.fillStyle = night ? "#15181b" : "#f5f5f2"; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
-  const dr = D * .86;
-  c.fillStyle = night ? "#2b3035" : "#111214";
-  for (let m = 0; m < 60; m++) {
-    c.save(); c.rotate(m / 60 * TAU);
-    if (m % 5) c.fillRect(-D * .006, -D * .975, D * .012, D * .07);
-    else c.fillRect(-D * .022, -D * .975, D * .044, D * .07);
-    c.restore();
-  }
-  c.strokeStyle = night ? "#22262a" : "rgba(0,0,0,.18)"; c.lineWidth = Math.max(1, D * .006);
-  c.beginPath(); c.arc(0, 0, dr, 0, TAU); c.stroke();
-  // Mother-of-pearl dial: pale base with drifting pink, blue and green iridescence
-  c.save(); c.beginPath(); c.arc(0, 0, dr, 0, TAU); c.clip();
-  const base = c.createRadialGradient(-dr * .2, -dr * .3, dr * .05, 0, 0, dr);
+  const dr = D * .86;                     // where the diamonds and the text are laid out
+  c.save(); c.beginPath(); c.arc(0, 0, D, 0, TAU); c.clip();
+  const base = c.createRadialGradient(-D * .2, -D * .3, D * .05, 0, 0, D);
   if (night) { base.addColorStop(0, "#14171a"); base.addColorStop(1, "#0a0c0e"); }
-  else { base.addColorStop(0, "#f7f5f2"); base.addColorStop(.6, "#e6e3df"); base.addColorStop(1, "#d3d1cf"); }
-  c.fillStyle = base; c.fillRect(-dr, -dr, dr * 2, dr * 2);
+  else { base.addColorStop(0, "#f7f5f2"); base.addColorStop(.6, "#e9e6e2"); base.addColorStop(1, "#d6d4d2"); }
+  c.fillStyle = base; c.fillRect(-D, -D, D * 2, D * 2);
   if (!night) {
     const t = opts.icon ? 0 : d.getTime() / 9000;      // the sheen drifts slowly, like turning the wrist
     const blobs = [["255,205,215", .2, -.35, .7], ["190,215,245", -.45, .25, .6], ["205,240,220", .45, .45, .5], ["250,235,205", -.2, -.55, .45], ["220,205,240", .1, .6, .55]];
-    blobs.forEach(([rgb, x, y, r], i) => {
-      const xx = dr * (x + .12 * Math.sin(t + i * 1.7)), yy = dr * (y + .12 * Math.cos(t * .8 + i));
-      const bgr = c.createRadialGradient(xx, yy, 0, xx, yy, dr * r);
+    blobs.forEach(([rgb, x, y, r], k) => {
+      const xx = D * (x + .12 * Math.sin(t + k * 1.7)), yy = D * (y + .12 * Math.cos(t * .8 + k));
+      const bgr = c.createRadialGradient(xx, yy, 0, xx, yy, D * r);
       bgr.addColorStop(0, "rgba(" + rgb + ",.42)"); bgr.addColorStop(1, "rgba(" + rgb + ",0)");
-      c.fillStyle = bgr; c.fillRect(-dr, -dr, dr * 2, dr * 2);
+      c.fillStyle = bgr; c.fillRect(-D, -D, D * 2, D * 2);
     });
     c.globalAlpha = .07; c.strokeStyle = "#ffffff"; c.lineWidth = 1;    // the fibrous grain of the shell
-    for (let k = 0; k < 26; k++) { const yy = -dr + k * dr * .08; c.beginPath(); c.moveTo(-dr, yy); c.bezierCurveTo(-dr * .3, yy + dr * .12, dr * .3, yy - dr * .1, dr, yy + dr * .05); c.stroke(); }
+    for (let k = 0; k < 30; k++) { const yy = -D + k * D * .07; c.beginPath(); c.moveTo(-D, yy); c.bezierCurveTo(-D * .3, yy + D * .12, D * .3, yy - D * .1, D, yy + D * .05); c.stroke(); }
     c.globalAlpha = 1;
   }
   c.restore();
+  c.fillStyle = night ? "rgba(120,130,140,.25)" : "rgba(30,32,36,.55)";
+  for (let m = 0; m < 60; m++) {
+    c.save(); c.rotate(m / 60 * TAU);
+    if (m % 5) c.fillRect(-D * .004, -D * .965, D * .008, D * .05);
+    else c.fillRect(-D * .014, -D * .965, D * .028, D * .055);
+    c.restore();
+  }
   // Twelve diamonds in square steel settings; the one at 3 gives way to the date
   const sparkle = opts.icon ? 0 : d.getTime() / 700;
   for (let i = 0; i < 12; i++) {
