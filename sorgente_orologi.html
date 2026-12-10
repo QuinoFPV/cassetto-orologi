@@ -146,6 +146,7 @@ html.widget body:hover #wbar { opacity: 1; }
     <button type="button" class="card" data-m="faro"><canvas aria-hidden="true"></canvas><span>Faro Marina</span></button>
     <button type="button" class="card" data-m="perla"><canvas aria-hidden="true"></canvas><span>Perla 300</span></button>
     <button type="button" class="card" data-m="lemano"><canvas aria-hidden="true"></canvas><span>Lemano 38</span></button>
+    <button type="button" class="card" data-m="corsaro"><canvas aria-hidden="true"></canvas><span>Corsaro 200</span></button>
   </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="mnote"></span>
 </nav>
@@ -323,6 +324,7 @@ const MODELS = {
   scandaglio: { steps: 120, label: "Scandaglio", note: "ghiera in zaffiro bombato · data tra le 4 e le 5 · 50 braccia = 91 metri" },
   t3500: { steps: 120, label: "Prometeo 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
   batiscafo: { steps: 60, label: "Batiscafo 2000", note: "nero e giallo · ghiera con i primi 15 minuti gialli e scala dei minuti a puntini · lancetta dei minuti gialla · datario alle 3 · caucciù nero · 60 scatti" },
+  corsaro: { steps: 60, label: "Corsaro 200", note: "dalla tua foto · subacqueo fine anni '60 · ghiera in alluminio nero sbiadito · quadrante nero opaco · trizio invecchiato color crema · scritta rossa · lente sulla data · vetro plexi bombato · 19.800 alternanze · 60 scatti" },
   ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   argonauta: { steps: 60, label: "Argonauta 40", note: "acciaio · lunetta ottagonale satinata con le «orecchie» alle 3 e alle 9 · quadrante blu sfumato a righe orizzontali · bracciale integrato · datario alle 3 · ghiera fissa", fixed: true },
   lemano: { steps: 60, label: "Lemano 38", note: "classico elegante · oro giallo · cassa sottile · quadrante opalino · indici e lancette in oro · piccoli secondi alle 6 · carica manuale, 21.600 alternanze · pelle nera", fixed: true },
@@ -336,7 +338,7 @@ const MODELS = {
   smeraldo: { steps: 120, label: "Smeraldo 300", note: "acciaio · ghiera in ceramica verde · quadrante verde soleil · lente sulla data · 120 scatti" },
 };
 let model = store.get("model", "abisso"); if (!MODELS[model]) model = "abisso";
-let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0 });
+let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0, corsaro: 0 });
 let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
@@ -2581,6 +2583,178 @@ function drawLemano(c, w, h, d, opts) {
   c.restore();
 }
 
+// Corsaro 200: a late-'60s diver with a faded black aluminium bezel, matte dial, aged cream lume and one red line of text
+function drawCorsaro(c, w, h, d, opts) {
+  const g = geom(w, h);
+  const { cx, cy, caseR } = g;
+  if (!(caseR > 4)) return;
+  const night = !opts.icon && lumeActive(d);
+  const LUME = night ? "#b9e8a6" : "#dcc08f";          // tritium gone creamy with the years
+  const POL = night ? ["#2a2e33", "#16191c", "#24282c", "#0e1012"] : ["#ffffff", "#a7aeb6", "#eef1f3", "#59616a"];
+  const BR = night ? ["#1d2024", "#131518", "#1a1d20", "#0c0d0f"] : ["#e6e9ec", "#9ea5ac", "#d3d8dc", "#6f777f"];
+  const WHITE = night ? "#4a4e52" : "#eef0ec";
+  c.clearRect(0, 0, w, h);
+  c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Three-link brushed bracelet
+    const bw = caseR * .98, lh = caseR * .26, gap = Math.max(1, caseR * .012);
+    for (const s of [-1, 1]) for (let y = caseR * .98; y < Math.max(cy, h) + lh; y += lh + gap) {
+      const yy = s > 0 ? y : -y - lh;
+      for (const [x0, ww] of [[-bw / 2, bw * .33], [-bw * .17 + gap, bw * .34 - gap * 2], [bw * .17, bw * .33]]) {
+        c.fillStyle = metal(c, -bw / 2, yy, bw / 2, yy + lh, BR);
+        c.beginPath(); c.roundRect(x0, yy, ww, lh, caseR * .025); c.fill();
+        if (!night) { c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1; for (let yb = yy + 2; yb < yy + lh - 1; yb += 2.2) { c.beginPath(); c.moveTo(x0 + 2, yb); c.lineTo(x0 + ww - 2, yb); c.stroke(); } }
+      }
+    }
+    // Lugs
+    for (const s of [-1, 1]) {
+      c.fillStyle = metal(c, -caseR, s * caseR * .6, caseR, s * caseR * 1.1, POL);
+      c.beginPath(); c.moveTo(-caseR * .72, s * caseR * .62); c.lineTo(-caseR * .56, s * caseR * 1.02); c.lineTo(caseR * .56, s * caseR * 1.02); c.lineTo(caseR * .72, s * caseR * .62); c.closePath(); c.fill();
+    }
+    // Pointed crown guards and the screw-down crown
+    c.fillStyle = metal(c, caseR * .85, -caseR * .4, caseR * 1.15, caseR * .4, POL);
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(caseR * .9, s * caseR * .36); c.quadraticCurveTo(caseR * 1.1, s * caseR * .26, caseR * 1.08, s * caseR * .09); c.lineTo(caseR * .95, s * caseR * .08); c.closePath(); c.fill(); }
+    c.fillStyle = metal(c, caseR * 1.02, -caseR * .12, caseR * 1.2, caseR * .12, POL);
+    c.beginPath(); c.roundRect(caseR * 1.02, -caseR * .12, caseR * .15, caseR * .24, caseR * .04); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 1;
+    for (let i = 1; i < 9; i++) { const yy = -caseR * .12 + i * caseR * .027; c.beginPath(); c.moveTo(caseR * 1.03, yy); c.lineTo(caseR * 1.16, yy); c.stroke(); }
+  }
+  // Polished case
+  c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = caseR * .14; c.shadowOffsetY = caseR * .05;
+  c.fillStyle = metal(c, -caseR, -caseR, caseR, caseR, POL);
+  c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
+  c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+  // Rotating bezel: coin-edge steel rim around a faded black aluminium insert
+  const RO = caseR * .99, RA = caseR * .93, RI = caseR * .75;
+  c.save(); c.rotate(bezelAngle());
+  c.fillStyle = metal(c, -RO, -RO, RO, RO, POL);
+  c.beginPath(); c.arc(0, 0, RO, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
+  c.fillStyle = night ? "rgba(0,0,0,.5)" : "rgba(40,44,50,.45)";
+  for (let i = 0; i < 120; i++) { c.save(); c.rotate(i / 120 * TAU); c.fillRect(-caseR * .006, -RO, caseR * .012, RO - RA + caseR * .005); c.restore(); }
+  const ins = c.createRadialGradient(0, 0, RI, 0, 0, RA);
+  if (night) { ins.addColorStop(0, "#08090b"); ins.addColorStop(1, "#0d0f12"); }
+  else { ins.addColorStop(0, "#14171b"); ins.addColorStop(.6, "#1d232b"); ins.addColorStop(1, "#2a323c"); }   // faded towards the edge
+  c.fillStyle = ins; c.beginPath(); c.arc(0, 0, RA, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
+  if (!night) {   // a lighter, sun-faded patch on one side
+    const fade = c.createRadialGradient(-RA * .6, RA * .5, 0, -RA * .6, RA * .5, RA * .9);
+    fade.addColorStop(0, "rgba(90,105,125,.22)"); fade.addColorStop(1, "rgba(90,105,125,0)");
+    c.fillStyle = fade; c.beginPath(); c.arc(0, 0, RA, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
+  }
+  c.fillStyle = WHITE;
+  for (let m = 1; m < 60; m++) {
+    c.save(); c.rotate(m / 60 * TAU);
+    if (m % 10 === 0) { /* number */ }
+    else if (m % 5 === 0) c.fillRect(-caseR * .02, -RA * .985, caseR * .04, (RA - RI) * .5);
+    else if (m < 15) c.fillRect(-caseR * .006, -RA * .985, caseR * .012, (RA - RI) * .32);
+    c.restore();
+  }
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "500 " + Math.round(caseR * .12) + "px 'Saira Semi Condensed', sans-serif";
+  for (let m = 10; m < 60; m += 10) { c.save(); c.rotate(m / 60 * TAU); c.fillText(String(m), 0, -(RI + (RA - RI) * .52)); c.restore(); }
+  c.beginPath(); c.moveTo(-caseR * .065, -RA * .985); c.lineTo(caseR * .065, -RA * .985); c.lineTo(0, -RA * .985 + caseR * .11); c.closePath(); c.fill();
+  c.fillStyle = LUME; if (night) { c.shadowColor = LUME; c.shadowBlur = caseR * .05; }   // the lume pip in the triangle
+  c.beginPath(); c.arc(0, -RA * .985 + caseR * .04, caseR * .02, 0, TAU); c.fill(); c.shadowBlur = 0;
+  c.restore();
+
+  // Matte black dial
+  const D = RI * .985;
+  c.fillStyle = "#050607"; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.fill();
+  const dg = c.createRadialGradient(0, -D * .3, D * .05, 0, 0, D);
+  dg.addColorStop(0, night ? "#060708" : "#1b1d20"); dg.addColorStop(1, night ? "#020303" : "#0b0c0e");
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
+  if (!night) { c.save(); c.globalAlpha = .5; c.fillStyle = grain(c); c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill(); c.restore(); }
+  // printed minute track
+  c.fillStyle = night ? "rgba(120,125,130,.25)" : "rgba(235,236,230,.8)";
+  for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-D * .006, -D * .975, D * .012, D * .07); c.restore(); }
+  // Aged lume plots: triangle at 12, bars at 6 and 9, dots elsewhere, nothing at 3 (the date)
+  const plot = () => { c.fillStyle = LUME; if (night) { c.shadowColor = LUME; c.shadowBlur = D * .06; } };
+  const speckle = (x, y, r) => { if (night || opts.icon) return; c.fillStyle = "rgba(120,80,40,.28)"; for (let k = 0; k < 6; k++) { const a = k * 2.4, rr = r * ((k * 37) % 10) / 12; c.fillRect(x + Math.cos(a) * rr, y + Math.sin(a) * rr, Math.max(1, r * .12), Math.max(1, r * .12)); } };
+  for (let i = 0; i < 12; i++) {
+    if (i === 3) continue;
+    c.save(); c.rotate(i / 12 * TAU); plot();
+    if (i === 0) { c.beginPath(); c.moveTo(-D * .11, -D * .89); c.lineTo(D * .11, -D * .89); c.lineTo(0, -D * .6); c.closePath(); c.fill(); }
+    else if (i === 6 || i === 9) { c.beginPath(); c.roundRect(-D * .045, -D * .89, D * .09, D * .25, D * .015); c.fill(); }
+    else { c.beginPath(); c.arc(0, -D * .8, D * .07, 0, TAU); c.fill(); }
+    c.shadowBlur = 0;
+    if (i === 0) speckle(0, -D * .78, D * .08); else if (i === 6 || i === 9) speckle(0, -D * .76, D * .05); else speckle(0, -D * .8, D * .06);
+    c.restore();
+  }
+
+  if (!opts.icon) {
+    // Date at 3 under a magnifying lens
+    const dx = D * .68;
+    c.fillStyle = night ? "#262828" : "#f4f2ea"; c.fillRect(dx - D * .085, -D * .07, D * .17, D * .14);
+    c.fillStyle = night ? "#6b6b6b" : "#111";
+    c.font = "700 " + Math.round(D * .17) + "px 'Saira Semi Condensed', sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(d.getDate()), dx, D * .01);
+    const lens = c.createLinearGradient(dx - D * .14, -D * .12, dx + D * .14, D * .12);
+    lens.addColorStop(0, "rgba(255,255,255,.28)"); lens.addColorStop(.45, "rgba(255,255,255,.04)"); lens.addColorStop(1, "rgba(0,0,0,.25)");
+    c.fillStyle = lens; c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = Math.max(1, D * .008);
+    c.beginPath(); c.roundRect(dx - D * .14, -D * .115, D * .28, D * .23, D * .05); c.fill(); c.stroke();
+    if (!night) {
+      c.fillStyle = "#ece9e0";
+      c.font = "600 " + Math.round(D * .14) + "px 'Libre Caslon Text', Georgia, serif";
+      c.fillText("ABISSO", 0, -D * .36);
+      c.font = "600 " + Math.round(D * .06) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("PERPETUO  DATARIO", 0, -D * .24);
+      c.fillStyle = "#d8332e"; c.font = "700 " + Math.round(D * .085) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("C O R S A R O", 0, D * .2);
+      c.fillStyle = "#ece9e0"; c.font = "500 " + Math.round(D * .075) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("660 piedi = 200 m", 0, D * .31);
+      c.font = "600 " + Math.round(D * .052) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("CRONOMETRO SUPERIORE", 0, D * .41);
+      c.fillText("CERTIFICATO", 0, D * .48);
+    }
+  }
+
+  // Hands: wheel-cut hour hand, straight lume minute hand, thin seconds with a lume dot
+  const vph = 19800 / 3600;                                   // 5.5 steps a second, as in the vintage calibres
+  const ms = (d.getSeconds() * 1000 + d.getMilliseconds()) % 60000;
+  const sec = opts.icon ? 0 : Math.floor(ms / (1000 / vph)) / vph;
+  const min = d.getMinutes() + d.getSeconds() / 60;
+  const hr = (d.getHours() % 12) + min / 60;
+  const EDGE = night ? "#2a2e33" : "#c9ced3";
+  const glow = () => { if (night) { c.shadowColor = LUME; c.shadowBlur = D * .05; } };
+  // hour
+  c.save(); c.rotate(hr / 12 * TAU);
+  c.fillStyle = EDGE; c.fillRect(-D * .02, -D * .42, D * .04, D * .5);
+  const rc = D * .085, yc = -D * .4;
+  c.beginPath(); c.arc(0, yc, rc + D * .018, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-D * .045, yc - rc + D * .01); c.lineTo(0, -D * .62); c.lineTo(D * .045, yc - rc + D * .01); c.closePath(); c.fill();
+  glow(); c.fillStyle = LUME;
+  c.beginPath(); c.arc(0, yc, rc, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-D * .03, yc - rc + D * .01); c.lineTo(0, -D * .595); c.lineTo(D * .03, yc - rc + D * .01); c.closePath(); c.fill();
+  c.shadowBlur = 0; c.fillStyle = EDGE; c.lineWidth = D * .016; c.strokeStyle = EDGE;
+  for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * TAU / 3 + Math.PI; c.beginPath(); c.moveTo(0, yc); c.lineTo(Math.cos(a) * rc, yc + Math.sin(a) * rc); c.stroke(); }
+  c.beginPath(); c.arc(0, yc, rc, 0, TAU); c.stroke();
+  c.restore();
+  // minute
+  c.save(); c.rotate(min / 60 * TAU);
+  c.fillStyle = EDGE; c.beginPath(); c.moveTo(-D * .03, D * .08); c.lineTo(-D * .03, -D * .8); c.lineTo(0, -D * .9); c.lineTo(D * .03, -D * .8); c.lineTo(D * .03, D * .08); c.closePath(); c.fill();
+  glow(); c.fillStyle = LUME; c.beginPath(); c.moveTo(-D * .017, -D * .12); c.lineTo(-D * .017, -D * .79); c.lineTo(0, -D * .85); c.lineTo(D * .017, -D * .79); c.lineTo(D * .017, -D * .12); c.closePath(); c.fill(); c.shadowBlur = 0;
+  c.restore();
+  if (!opts.icon) {
+    c.save(); c.rotate(sec / 60 * TAU);
+    c.strokeStyle = EDGE; c.lineWidth = D * .012; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, D * .22); c.lineTo(0, -D * .92); c.stroke();
+    c.fillStyle = EDGE; c.beginPath(); c.arc(0, -D * .66, D * .045, 0, TAU); c.fill();
+    glow(); c.fillStyle = LUME; c.beginPath(); c.arc(0, -D * .66, D * .03, 0, TAU); c.fill(); c.shadowBlur = 0;
+    c.restore();
+  }
+  c.fillStyle = EDGE; c.beginPath(); c.arc(0, 0, D * .035, 0, TAU); c.fill();
+
+  // Domed plexiglass: a broad soft highlight
+  if (!opts.icon) {
+    const rg = c.createRadialGradient(-D * .35, -D * .45, 0, -D * .2, -D * .2, D * 1.1);
+    rg.addColorStop(0, "rgba(255,255,255,.14)"); rg.addColorStop(.35, "rgba(255,255,255,.03)"); rg.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = Math.max(1, D * .012); c.beginPath(); c.arc(0, 0, RI * .99, Math.PI * 1.05, Math.PI * 1.45); c.stroke();
+  }
+  c.restore();
+}
+
 function octPath(c, R, rc) {
   // rounded octagon with flats at 12, 3, 6, 9 and the diagonals
   const pts = [];
@@ -2789,6 +2963,7 @@ function drawModel(c, w, h, d, opts) {
   if (model === "faro") return drawFaro(c, w, h, d, opts);
   if (model === "perla") return drawPerla(c, w, h, d, opts);
   if (model === "lemano") return drawLemano(c, w, h, d, opts);
+  if (model === "corsaro") return drawCorsaro(c, w, h, d, opts);
   if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
   if (model === "scandaglio") return drawScand(c, w, h, d, opts);
