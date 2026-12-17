@@ -102,6 +102,15 @@ main { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); ga
 .zone .o em { font-style: normal; color: var(--brass); }
 
 footer { color: var(--mute); font-size: 12px; text-align: center; }
+/* Inside the Cassetto: only the dial, as large as the window allows (zoom, solo, widget) */
+html.zoom, html.zoom body { height: 100%; overflow: hidden; }
+html.zoom body { padding: 0 !important; display: flex; align-items: center; justify-content: center; }
+html.zoom .wrap { display: block; max-width: none; margin: 0; }
+html.zoom header, html.zoom .cards, html.zoom .digital, html.zoom .legend, html.zoom .fact, html.zoom footer { display: none !important; }
+html.zoom main { display: block; }
+html.zoom .dialcol { position: static; display: block; }
+html.zoom .dialbox { width: min(96vw, 96vh); max-width: none; }
+html.wt, html.wt body { background: transparent !important; }
 </style>
 
 <div class="wrap">
@@ -611,5 +620,16 @@ function dayOfYear(d) { return Math.round((localMidnight(d) - new Date(d.getFull
     }
   }
   initDesktop().catch(() => {});
+  // Messages from the Cassetto page around this frame
+  if (window.parent !== window) {
+    window.addEventListener("message", (e) => {
+      if (e.source !== window.parent || !e.data || !e.data.cassettoMeri) return;
+      document.documentElement.classList.toggle("zoom", !!e.data.cassettoMeri.zoom);
+      document.documentElement.classList.toggle("wt", !!e.data.cassettoMeri.widget);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") window.parent.postMessage({ meriKey: "Escape" }, "*"); });
+    let lastMove = 0;
+    document.addEventListener("pointermove", () => { const t = Date.now(); if (t - lastMove > 300) { lastMove = t; window.parent.postMessage({ meriMove: 1 }, "*"); } });
+  }
 })();
 </script>

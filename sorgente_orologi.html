@@ -77,6 +77,8 @@ button:disabled{opacity:.35;cursor:default}
 .grp .row em { font-style: normal; font-size: 13px; color: var(--mute); background: #1c2228; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 #setS .row:first-of-type em, #setS .dial-on em, #setS #sound em { color: var(--yellow); }
 #setC #c-lume em, #setC .dial-on em, #setC #c-sound em { color: var(--amber); }
+#setM .dial-on em { color: #d0ab62; }
+html.widget #secM { padding-top: 0; }
 body.solo .top, html.widget .top { display: none !important; }
 
 :root { --amber: #f2a93b; }
@@ -147,6 +149,7 @@ html.widget body:hover #wbar { opacity: 1; }
     <button type="button" class="card" data-m="perla"><canvas aria-hidden="true"></canvas><span>Perla 300</span></button>
     <button type="button" class="card" data-m="lemano"><canvas aria-hidden="true"></canvas><span>Lemano 38</span></button>
     <button type="button" class="card" data-m="corsaro"><canvas aria-hidden="true"></canvas><span>Corsaro 200</span></button>
+    <button type="button" class="card" data-m="nereo"><canvas aria-hidden="true"></canvas><span>Nereo 2000</span></button>
   </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="mnote"></span>
 </nav>
@@ -209,6 +212,13 @@ html.widget body:hover #wbar { opacity: 1; }
     <button class="solo-on row" type="button"><span>Mostra solo l'orologio</span><em>Esc per tornare</em></button>
     <button class="widget-on row" type="button" hidden><span>Widget sul desktop</span><em>sempre in primo piano</em></button>
   </div>
+  <div class="grp" id="setM">
+    <h3>Quadrante</h3>
+    <button class="dial-on row" type="button"><span>Solo quadrante, ingrandito</span><em>no</em></button>
+    <h3>Vista</h3>
+    <button class="solo-on row" type="button"><span>Mostra solo l'orologio</span><em>Esc per tornare</em></button>
+    <button class="widget-on row" type="button" hidden><span>Widget sul desktop</span><em>sempre in primo piano</em></button>
+  </div>
 </div>
 </div>
 <section class="sec" id="secM" role="tabpanel" aria-labelledby="tabM" hidden>
@@ -243,8 +253,8 @@ html.widget body:hover #wbar { opacity: 1; }
   let back = null;
   const open = () => {
     const sec = document.body.dataset.sec;
-    document.getElementById("setS").hidden = sec !== "sub"; document.getElementById("setC").hidden = sec !== "crono";
-    document.getElementById("setTitle").textContent = "Impostazioni · " + (sec === "crono" ? "Cronografi" : "Subacquei");
+    document.getElementById("setS").hidden = sec !== "sub"; document.getElementById("setC").hidden = sec !== "crono"; document.getElementById("setM").hidden = sec !== "meri";
+    document.getElementById("setTitle").textContent = "Impostazioni · " + (sec === "crono" ? "Cronografi" : sec === "meri" ? "Meridiana" : "Subacquei");
     back = document.activeElement; sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add("on"));
     gear.setAttribute("aria-expanded", "true"); document.getElementById("setClose").focus();
   };
@@ -254,7 +264,7 @@ html.widget body:hover #wbar { opacity: 1; }
   sheet.addEventListener("click", (e) => { if (e.target === sheet) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { e.stopImmediatePropagation(); close(); } }, true);
   sheet.querySelectorAll(".solo-on, .widget-on").forEach((b) => b.addEventListener("click", close));
-  const gearVis = () => { gear.hidden = document.body.dataset.sec === "meri"; if (gear.hidden && !sheet.hidden) close(); };
+  const gearVis = () => { gear.hidden = false; };   // every drawer has its settings, the Meridiana included
   window.addEventListener("cassetto-sec", gearVis);
   window.cassettoGearVis = gearVis;
 }
@@ -303,6 +313,25 @@ html.widget body:hover #wbar { opacity: 1; }
   document.querySelectorAll(".dial-on").forEach((b) => b.onclick = () => setDial(!window.cassettoDial));
   let dial0 = "0"; try { dial0 = localStorage.getItem("cassetto-quadrante") || "0"; } catch (e) {}
   setDial(dial0 === "1");
+  // The Meridiana lives in a frame: tell it when to show only its dial, large (zoom, solo, widget)
+  const mf = document.getElementById("meriFrame");
+  const meriSync = () => {
+    if (!mf.contentWindow) return;
+    const widget = document.documentElement.classList.contains("widget");
+    const zoom = !!window.cassettoDial || document.body.classList.contains("solo") || widget;
+    mf.contentWindow.postMessage({ cassettoMeri: { zoom, widget } }, "*");
+  };
+  window.cassettoMeriSync = meriSync;
+  mf.addEventListener("load", meriSync);
+  const mo = new MutationObserver(meriSync);
+  mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  document.querySelectorAll(".dial-on").forEach((b) => b.addEventListener("click", meriSync));
+  window.addEventListener("message", (e) => {
+    if (e.source !== mf.contentWindow || !e.data) return;
+    if (e.data.meriKey) document.dispatchEvent(new KeyboardEvent("keydown", { key: e.data.meriKey }));
+    if (e.data.meriMove) document.dispatchEvent(new PointerEvent("pointermove"));
+  });
 }
 </script>
 <script>
@@ -325,6 +354,7 @@ const MODELS = {
   t3500: { steps: 120, label: "Prometeo 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
   batiscafo: { steps: 60, label: "Batiscafo 2000", note: "nero e giallo · ghiera con i primi 15 minuti gialli e scala dei minuti a puntini · lancetta dei minuti gialla · datario alle 3 · caucciù nero · 60 scatti" },
   corsaro: { steps: 60, label: "Corsaro 200", note: "dalla tua foto · subacqueo fine anni '60 · ghiera in alluminio nero sbiadito · quadrante nero opaco · trizio invecchiato color crema · scritta rossa · lente sulla data · vetro plexi bombato · 19.800 alternanze · 60 scatti" },
+  nereo: { steps: 60, label: "Nereo 2000", note: "dalla tua foto · titanio sabbiato · ghiera spessa rivestita di nero con numeri incisi · quadrante nero con indici bianchi · datario alle 3 · 2000 m · 60 scatti" },
   ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   argonauta: { steps: 60, label: "Argonauta 40", note: "acciaio · lunetta ottagonale satinata con le «orecchie» alle 3 e alle 9 · quadrante blu sfumato a righe orizzontali · bracciale integrato · datario alle 3 · ghiera fissa", fixed: true },
   lemano: { steps: 60, label: "Lemano 38", note: "classico elegante · oro giallo · cassa sottile · quadrante opalino · indici e lancette in oro · piccoli secondi alle 6 · carica manuale, 21.600 alternanze · pelle nera", fixed: true },
@@ -338,7 +368,7 @@ const MODELS = {
   smeraldo: { steps: 120, label: "Smeraldo 300", note: "acciaio · ghiera in ceramica verde · quadrante verde soleil · lente sulla data · 120 scatti" },
 };
 let model = store.get("model", "abisso"); if (!MODELS[model]) model = "abisso";
-let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0, corsaro: 0 });
+let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0, corsaro: 0, nereo: 0 });
 let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
@@ -2755,6 +2785,148 @@ function drawCorsaro(c, w, h, d, opts) {
   c.restore();
 }
 
+// Nereo 2000: matte titanium, a thick black rubber-coated bezel with engraved numbers, plain black dial with white batons
+function drawNereo(c, w, h, d, opts) {
+  const g = geom(w, h);
+  const { cx, cy, caseR } = g;
+  if (!(caseR > 4)) return;
+  const night = !opts.icon && lumeActive(d);
+  const LUME = night ? "#8effc4" : "#f4f5f1";
+  const TI = night ? ["#24272b", "#15171a", "#1f2226", "#0d0e10"] : ["#b9bdc1", "#7d8287", "#a5aaae", "#4b5055"];   // bead-blasted titanium
+  const TIB = night ? ["#1d2024", "#121417", "#1a1d20", "#0b0c0e"] : ["#a9aeb2", "#757a7f", "#999ea3", "#50555a"];
+  c.clearRect(0, 0, w, h);
+  c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Titanium bracelet: wide flat links with a narrow centre piece
+    const bw = caseR * 1.0, lh = caseR * .3, gap = Math.max(1, caseR * .014);
+    for (const s of [-1, 1]) for (let y = caseR * .96; y < Math.max(cy, h) + lh; y += lh + gap) {
+      const yy = s > 0 ? y : -y - lh;
+      for (const [x0, ww] of [[-bw / 2, bw * .38], [-bw * .12 + gap, bw * .24 - gap * 2], [bw * .12, bw * .38]]) {
+        c.fillStyle = metal(c, -bw / 2, yy, bw / 2, yy + lh, TIB);
+        c.beginPath(); c.roundRect(x0, yy, ww, lh, caseR * .02); c.fill();
+      }
+      if (!night) { c.save(); c.globalAlpha = .35; c.fillStyle = grain(c); c.fillRect(-bw / 2, yy, bw, lh); c.restore(); }
+    }
+    for (const s of [-1, 1]) {
+      c.fillStyle = metal(c, -caseR, s * caseR * .6, caseR, s * caseR * 1.05, TI);
+      c.beginPath(); c.moveTo(-caseR * .74, s * caseR * .6); c.lineTo(-caseR * .56, s * caseR * .98); c.lineTo(caseR * .56, s * caseR * .98); c.lineTo(caseR * .74, s * caseR * .6); c.closePath(); c.fill();
+    }
+    // Big screw-down crown at 3, no guards
+    c.fillStyle = metal(c, caseR * .98, -caseR * .15, caseR * 1.2, caseR * .15, TI);
+    c.beginPath(); c.roundRect(caseR * .99, -caseR * .15, caseR * .17, caseR * .3, caseR * .04); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = Math.max(1, caseR * .01);
+    for (let i = 1; i < 8; i++) { const yy = -caseR * .15 + i * caseR * .0375; c.beginPath(); c.moveTo(caseR * 1.0, yy); c.lineTo(caseR * 1.15, yy); c.stroke(); }
+  }
+  // Matte titanium case
+  c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = caseR * .14; c.shadowOffsetY = caseR * .05;
+  c.fillStyle = metal(c, -caseR, -caseR, caseR, caseR, TI);
+  c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
+  c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  if (!night) { c.save(); c.globalAlpha = .4; c.fillStyle = grain(c); c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill(); c.restore(); }
+
+  // Rotating bezel: a knurled titanium rim and a thick black rubber-coated ring
+  const RO = caseR * 1.0, RA = caseR * .955, RI = caseR * .74;
+  c.save(); c.rotate(bezelAngle());
+  c.fillStyle = metal(c, -RO, -RO, RO, RO, TI);
+  c.beginPath(); c.arc(0, 0, RO, 0, TAU); c.arc(0, 0, RA, 0, TAU, true); c.fill("evenodd");
+  c.fillStyle = "rgba(0,0,0,.35)";
+  for (let i = 0; i < 90; i++) { c.save(); c.rotate(i / 90 * TAU); c.fillRect(-caseR * .007, -RO, caseR * .014, RO - RA); c.restore(); }
+  const rub = c.createRadialGradient(0, -RA * .2, RI, 0, 0, RA);
+  rub.addColorStop(0, night ? "#060708" : "#141618"); rub.addColorStop(.55, night ? "#0a0b0c" : "#1c1f22"); rub.addColorStop(1, night ? "#050606" : "#0f1112");
+  c.fillStyle = rub; c.beginPath(); c.arc(0, 0, RA, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
+  // engraved metal markings: short bars for the first quarter, single bars every 5, numbers every 10 from 20
+  const ENG = night ? "#3a3e42" : "#b9bec3", ENGD = "rgba(0,0,0,.6)";
+  const bar = (a, r0, len, wd) => { c.save(); c.rotate(a); c.fillStyle = ENGD; c.fillRect(-wd / 2 + 1, -r0 - len + 1, wd, len); c.fillStyle = ENG; c.fillRect(-wd / 2, -r0 - len, wd, len); c.restore(); };
+  const mid = (RA + RI) / 2;
+  for (let m = 1; m < 60; m++) {
+    const a = m / 60 * TAU;
+    if (m >= 20 && m % 10 === 0) continue;
+    if (m < 15) bar(a, mid - caseR * .05, caseR * (m % 5 === 0 ? .1 : .06), caseR * .02);
+    else if (m % 5 === 0) bar(a, mid - caseR * .055, caseR * .11, caseR * .025);
+  }
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "500 " + Math.round(caseR * .13) + "px 'Saira Semi Condensed', sans-serif";
+  c.lineWidth = Math.max(1, caseR * .01);
+  for (const m of [20, 30, 40, 50]) {
+    c.save(); c.rotate(m / 60 * TAU);
+    c.strokeStyle = ENGD; c.strokeText(String(m), 1, -mid + 1);
+    c.strokeStyle = ENG; c.strokeText(String(m), 0, -mid);       // outlined, like engraved metal
+    c.restore();
+  }
+  // zero: a ringed lume pip
+  c.strokeStyle = ENG; c.lineWidth = caseR * .012; c.beginPath(); c.arc(0, -mid, caseR * .045, 0, TAU); c.stroke();
+  c.fillStyle = LUME; if (night) { c.shadowColor = LUME; c.shadowBlur = caseR * .05; }
+  c.beginPath(); c.arc(0, -mid, caseR * .028, 0, TAU); c.fill(); c.shadowBlur = 0;
+  c.restore();
+
+  // Black dial with a printed minute track and white batons
+  const D = RI * .97;
+  c.strokeStyle = night ? "#2a2e33" : "#8c9196"; c.lineWidth = caseR * .012; c.beginPath(); c.arc(0, 0, RI * .995, 0, TAU); c.stroke();
+  const dg = c.createRadialGradient(0, -D * .3, D * .05, 0, 0, D);
+  dg.addColorStop(0, night ? "#060708" : "#1d1f22"); dg.addColorStop(1, night ? "#020303" : "#0a0b0c");
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
+  c.fillStyle = night ? "rgba(120,125,130,.3)" : "#e9ebe7";
+  for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-D * .006, -D * .97, D * .012, D * .09); c.restore(); }
+  const glowOn = () => { c.fillStyle = LUME; if (night) { c.shadowColor = LUME; c.shadowBlur = D * .05; } };
+  for (let i = 0; i < 12; i++) {
+    c.save(); c.rotate(i / 12 * TAU); glowOn();
+    if (i === 0) {   // two broad bars with pointed ends
+      for (const s of [-1, 1]) { const x = s * D * .065; c.beginPath(); c.moveTo(x - D * .045, -D * .95); c.lineTo(x + D * .045, -D * .95); c.lineTo(x + D * .045, -D * .78); c.lineTo(x, -D * .72); c.lineTo(x - D * .045, -D * .78); c.closePath(); c.fill(); }
+    } else c.fillRect(-D * .045, -D * .95, D * .09, D * .2);
+    c.shadowBlur = 0; c.restore();
+  }
+  if (!opts.icon) {
+    // Date at 3, inside the baton, in a framed window
+    const dx = D * .6;
+    c.fillStyle = night ? "#3a3e42" : "#e9ebe7"; c.fillRect(dx - D * .09, -D * .075, D * .18, D * .15);
+    c.fillStyle = "#0b0c0d"; c.fillRect(dx - D * .075, -D * .06, D * .15, D * .12);
+    c.fillStyle = night ? "#6b6f72" : "#f2f3ef";
+    c.font = "500 " + Math.round(D * .11) + "px 'Saira Semi Condensed', sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(d.getDate()), dx, D * .005);
+    if (!night) {
+      c.fillStyle = "#f2f3ef";
+      c.font = "600 " + Math.round(D * .13) + "px 'Libre Caslon Text', Georgia, serif";
+      c.fillText("NEREO", 0, -D * .42);
+      c.font = "500 " + Math.round(D * .052) + "px 'Libre Caslon Text', Georgia, serif";
+      c.fillText("O F F I C I N A   A L P I N A", 0, -D * .31);
+      c.font = "500 " + Math.round(D * .072) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("2000 m", 0, D * .32);
+      c.font = "600 " + Math.round(D * .072) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("AUTOMATICO", 0, D * .42);
+      c.fillText("SOMMOZZATORE", 0, D * .52);
+      c.font = "500 " + Math.round(D * .04) + "px 'Saira', sans-serif";
+      c.fillText("FATTO IN", -D * .15, D * .86); c.fillText("SVIZZERA", D * .15, D * .86);
+    }
+  }
+  // Hands: white lume batons, the minute one with a short point; thin white seconds
+  const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / 125) / 8;
+  const min = d.getMinutes() + d.getSeconds() / 60;
+  const hr = (d.getHours() % 12) + min / 60;
+  const EDGE = night ? "#2a2e33" : "#c8cdd2";
+  const stick = (a, len, wd, tip) => {
+    c.save(); c.rotate(a);
+    c.fillStyle = EDGE; c.beginPath(); c.moveTo(-wd / 2, D * .06); c.lineTo(-wd / 2, -len + tip); c.lineTo(0, -len); c.lineTo(wd / 2, -len + tip); c.lineTo(wd / 2, D * .06); c.closePath(); c.fill();
+    glowOn(); c.beginPath(); c.moveTo(-wd * .33, -D * .1); c.lineTo(-wd * .33, -len + tip * 1.05); c.lineTo(0, -len + wd * .25); c.lineTo(wd * .33, -len + tip * 1.05); c.lineTo(wd * .33, -D * .1); c.closePath(); c.fill(); c.shadowBlur = 0;
+    c.restore();
+  };
+  stick(hr / 12 * TAU, D * .56, D * .085, D * .04);
+  stick(min / 60 * TAU, D * .84, D * .07, D * .06);
+  if (!opts.icon) {
+    c.save(); c.rotate(sec / 60 * TAU);
+    c.strokeStyle = night ? "#4b5650" : "#eef0ec"; c.lineWidth = D * .012; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, D * .2); c.lineTo(0, -D * .93); c.stroke();
+    c.restore();
+  }
+  c.fillStyle = EDGE; c.beginPath(); c.arc(0, 0, D * .035, 0, TAU); c.fill();
+  if (!opts.icon) {
+    const rg = c.createLinearGradient(-D, -D, D * .3, D * .3);
+    rg.addColorStop(0, "rgba(255,255,255,.08)"); rg.addColorStop(.5, "rgba(255,255,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+
 function octPath(c, R, rc) {
   // rounded octagon with flats at 12, 3, 6, 9 and the diagonals
   const pts = [];
@@ -2964,6 +3136,7 @@ function drawModel(c, w, h, d, opts) {
   if (model === "perla") return drawPerla(c, w, h, d, opts);
   if (model === "lemano") return drawLemano(c, w, h, d, opts);
   if (model === "corsaro") return drawCorsaro(c, w, h, d, opts);
+  if (model === "nereo") return drawNereo(c, w, h, d, opts);
   if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
   if (model === "scandaglio") return drawScand(c, w, h, d, opts);
