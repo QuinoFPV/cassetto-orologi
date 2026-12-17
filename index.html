@@ -142,10 +142,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   <div class="stripwrap"><button type="button" class="arr l" aria-label="Modelli precedenti" tabindex="-1">‹</button>
   <div class="strip">
     <button type="button" class="card" data-m="abisso"><canvas aria-hidden="true"></canvas><span>Abisso 2000</span></button>
-    <button type="button" class="card" data-m="safenero"><canvas aria-hidden="true"></canvas><span>Abisso 42 nero</span></button>
     <button type="button" class="card" data-m="safeargento"><canvas aria-hidden="true"></canvas><span>Abisso 42 argento</span></button>
-    <button type="button" class="card" data-m="bronzo"><canvas aria-hidden="true"></canvas><span>Tridente bronzo</span></button>
-    <button type="button" class="card" data-m="acciaio"><canvas aria-hidden="true"></canvas><span>Tridente blu</span></button>
     <button type="button" class="card" data-m="t3500"><canvas aria-hidden="true"></canvas><span>Prometeo 3500</span></button>
     <button type="button" class="card" data-m="batiscafo"><canvas aria-hidden="true"></canvas><span>Batiscafo 2000</span></button>
     <button type="button" class="card" data-m="corallo"><canvas aria-hidden="true"></canvas><span>Corallo 300</span></button>
@@ -157,11 +154,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
     <button type="button" class="card" data-m="ancora"><canvas aria-hidden="true"></canvas><span>Ancora 300</span></button>
     <button type="button" class="card" data-m="mareacrono"><canvas aria-hidden="true"></canvas><span>Marea Crono</span></button>
     <button type="button" class="card" data-m="argonauta"><canvas aria-hidden="true"></canvas><span>Argonauta 40</span></button>
-    <button type="button" class="card" data-m="faro"><canvas aria-hidden="true"></canvas><span>Faro Marina</span></button>
     <button type="button" class="card" data-m="perla"><canvas aria-hidden="true"></canvas><span>Perla 300</span></button>
     <button type="button" class="card" data-m="lemano"><canvas aria-hidden="true"></canvas><span>Lemano 38</span></button>
     <button type="button" class="card" data-m="corsaro"><canvas aria-hidden="true"></canvas><span>Corsaro 200</span></button>
     <button type="button" class="card" data-m="nereo"><canvas aria-hidden="true"></canvas><span>Nereo 2000</span></button>
+    <button type="button" class="card" data-m="diario"><canvas aria-hidden="true"></canvas><span>Diario 41</span></button>
   </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="mnote"></span>
 </nav>
@@ -182,11 +179,11 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
     <button type="button" class="card" data-m="ala"><canvas aria-hidden="true"></canvas><span>Ala</span><small>regolo</small></button>
     <button type="button" class="card" data-m="pista"><canvas aria-hidden="true"></canvas><span>Pista</span><small>tachimetro</small></button>
     <button type="button" class="card" data-m="orbita"><canvas aria-hidden="true"></canvas><span>Orbita</span><small>lunare</small></button>
+    <button type="button" class="card" data-m="orbita69"><canvas aria-hidden="true"></canvas><span>Orbita '69</span><small>d'epoca</small></button>
     <button type="button" class="card" data-m="cosmob"><canvas aria-hidden="true"></canvas><span>Cosmo bianco</span></button>
     <button type="button" class="card" data-m="cosmon"><canvas aria-hidden="true"></canvas><span>Cosmo nero</span></button>
     <button type="button" class="card" data-m="riviera"><canvas aria-hidden="true"></canvas><span>Riviera</span><small>quadrato</small></button>
-    <button type="button" class="card" data-m="mono"><canvas aria-hidden="true"></canvas><span>Monopulsante</span><small>pulsometro</small></button>
-    <button type="button" class="card" data-m="ratt"><canvas aria-hidden="true"></canvas><span>Rattrapante</span><small>telemetro</small></button>
+    <button type="button" class="card" data-m="fucina"><canvas aria-hidden="true"></canvas><span>Fucina 44</span><small>viti a vista</small></button>
   </div><button type="button" class="arr r" aria-label="Modelli successivi" tabindex="-1">›</button></div>
   <span id="c-mnote"></span>
 </nav>
@@ -358,20 +355,17 @@ const store = {
 };
 const MODELS = {
   abisso: { steps: 60, label: "Abisso 2000", note: "acciaio · ghiera da 60 scatti" },
-  bronzo: { steps: 120, label: "Tridente bronzo", note: "bronzo · ghiera zaffiro da 120 scatti" },
-  acciaio: { steps: 120, label: "Tridente blu", note: "acciaio · ghiera zaffiro da 120 scatti" },
-  safenero: { steps: 60, label: "Abisso 42 nero", note: "design dell'Abisso 2000 · quadrante nero soleil · ghiera nera con il primo quarto verde · 300 m · 60 scatti" },
   safeargento: { steps: 60, label: "Abisso 42 argento", note: "design dell'Abisso 2000 · quadrante argentato soleil · ghiera nera con il primo quarto verde · 300 m · 60 scatti" },
   scandaglio: { steps: 120, label: "Scandaglio", note: "ghiera in zaffiro bombato · data tra le 4 e le 5 · 50 braccia = 91 metri" },
   t3500: { steps: 120, label: "Prometeo 3500", note: "dalla tua foto · ceramica nera lucida con i primi 15 minuti in bianco · datario alle 3 · cinturino NATO nero · 120 scatti" },
   batiscafo: { steps: 60, label: "Batiscafo 2000", note: "nero e giallo · ghiera con i primi 15 minuti gialli e scala dei minuti a puntini · lancetta dei minuti gialla · datario alle 3 · caucciù nero · 60 scatti" },
   corsaro: { steps: 60, label: "Corsaro 200", note: "dalla tua foto · subacqueo fine anni '60 · ghiera in alluminio nero sbiadito · quadrante nero opaco · trizio invecchiato color crema · scritta rossa · lente sulla data · vetro plexi bombato · 19.800 alternanze · 60 scatti" },
   nereo: { steps: 60, label: "Nereo 2000", note: "dalla tua foto · titanio sabbiato · ghiera spessa rivestita di nero con numeri incisi · quadrante nero con indici bianchi · datario alle 3 · 2000 m · 60 scatti" },
+  diario: { steps: 60, label: "Diario 41", note: "dalla tua foto · acciaio · lunetta zigrinata in oro bianco · quadrante blu soleil · indici applicati · lente sulla data · bracciale a cinque file · 28.800 alternanze · 60 scatti" },
   ancora: { steps: 60, label: "Ancora 300", note: "stile fine anni '50 · ghiera nera con numeri crema · anse a lira · lancetta delle ore a freccia · senza data · 60 scatti" },
   argonauta: { steps: 60, label: "Argonauta 40", note: "acciaio · lunetta ottagonale satinata con le «orecchie» alle 3 e alle 9 · quadrante blu sfumato a righe orizzontali · bracciale integrato · datario alle 3 · ghiera fissa", fixed: true },
   lemano: { steps: 60, label: "Lemano 38", note: "classico elegante · oro giallo · cassa sottile · quadrante opalino · indici e lancette in oro · piccoli secondi alle 6 · carica manuale, 21.600 alternanze · pelle nera", fixed: true },
   perla: { steps: 60, label: "Perla 300", note: "dalla tua foto · acciaio lucido · quadrante in madreperla con 12 brillanti · ghiera fissa · datario alle 3 · 300 m · al quarzo: i secondi scattano uno alla volta", fixed: true },
-  faro: { steps: 60, label: "Faro Marina", note: "cassa a cuscino · ponte che blocca la corona · quadrante a sandwich · ghiera fissa", fixed: true },
   mareacrono: { steps: 120, label: "Marea Crono", note: "cronografo · 30 minuti alle 12, secondi alle 9, 12 ore alle 6 · pulsanti alle 2 e alle 4", chrono: true },
   marea: { steps: 120, label: "Marea 300", note: "acciaio · quadrante a onde · valvola dell'elio alle 10" },
   fondalenero: { steps: 60, label: "Fondale nero", note: "titanio · ghiera in ceramica tutta luminosa · valvola dell'elio alle 9 · 60 scatti" },
@@ -380,7 +374,7 @@ const MODELS = {
   smeraldo: { steps: 120, label: "Smeraldo 300", note: "acciaio · ghiera in ceramica verde · quadrante verde soleil · lente sulla data · 120 scatti" },
 };
 let model = store.get("model", "abisso"); if (!MODELS[model]) model = "abisso";
-let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0, corsaro: 0, nereo: 0 });
+let clicksBy = store.get("clicksBy", { abisso: store.get("clicks", 0), bronzo: 0, acciaio: 0, corallo: 0, marea: 0, safenero: 0, safeargento: 0, scandaglio: 0, fondalenero: 0, fondaleblu: 0, mareacrono: 0, faro: 0, t3500: 0, smeraldo: 0, ancora: 0, batiscafo: 0, argonauta: 0, perla: 0, lemano: 0, corsaro: 0, nereo: 0, diario: 0 });
 let STEPS = MODELS[model].steps;
 let clicks = (clicksBy[model] || 0) % STEPS;     // bezel clicks turned anticlockwise
 let chronoState = store.get("chrono", { run: false, base: 0, acc: 0 });
@@ -2939,6 +2933,176 @@ function drawNereo(c, w, h, d, opts) {
   c.restore();
 }
 
+// Diario 41: steel dress watch, white-gold fluted bezel, sunburst blue dial, applied batons, five-row bracelet, date under a lens
+function drawDiario(c, w, h, d, opts) {
+  const g = geom(w, h);
+  const { cx, cy, caseR } = g;
+  if (!(caseR > 4)) return;
+  const night = !opts.icon && lumeActive(d);
+  const LUME = night ? "#9fe8ff" : "#f6f8f8";
+  const ST = night ? ["#2a2e33", "#16191c", "#23272b", "#0c0e10"] : ["#f4f6f8", "#a9b0b8", "#e3e7eb", "#5d646c"];
+  const STB = night ? ["#1f2226", "#111316", "#1b1e21", "#0a0b0d"] : ["#dde1e5", "#9aa1a8", "#c9ced3", "#666d74"];   // brushed outer links
+  c.clearRect(0, 0, w, h);
+  c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Five-row bracelet: brushed outer links, three rows of small polished pillows in the middle
+    const bw = caseR * .92, lh = caseR * .2, gap = Math.max(1, caseR * .012);
+    for (const s of [-1, 1]) for (let y = caseR * .94, k = 0; y < Math.max(cy, h) + lh; y += lh + gap, k++) {
+      const yy = s > 0 ? y : -y - lh;
+      c.fillStyle = metal(c, -bw / 2, yy, bw / 2, yy + lh, STB);
+      for (const x0 of [-bw / 2, bw * .3]) { c.beginPath(); c.roundRect(x0, yy, bw * .2, lh, caseR * .02); c.fill(); }
+      const pw = bw * .6 / 3, ph = lh * .5;
+      for (let j = 0; j < 3; j++) {
+        const off = j === 1 ? (k % 2 ? ph * .5 : 0) - ph * .25 : 0;
+        for (const yo of [0, ph + gap * .3]) {
+          const py = yy + yo + off;
+          const pg = c.createLinearGradient(0, py, 0, py + ph);
+          pg.addColorStop(0, night ? "#2f3338" : "#ffffff"); pg.addColorStop(.5, night ? "#1a1d20" : "#b9c0c7"); pg.addColorStop(1, night ? "#0d0f11" : "#6f767d");
+          c.fillStyle = pg; c.beginPath(); c.roundRect(-bw * .3 + j * pw + gap * .5, py, pw - gap, ph - gap * .3, ph * .45); c.fill();
+        }
+      }
+    }
+    for (const s of [-1, 1]) {
+      c.fillStyle = metal(c, -caseR, s * caseR * .6, caseR, s * caseR * 1.0, ST);
+      c.beginPath(); c.moveTo(-caseR * .7, s * caseR * .6); c.lineTo(-caseR * .52, s * caseR * .97); c.lineTo(caseR * .52, s * caseR * .97); c.lineTo(caseR * .7, s * caseR * .6); c.closePath(); c.fill();
+    }
+    // Fluted screw-down crown at 3
+    c.fillStyle = metal(c, caseR * .96, -caseR * .13, caseR * 1.16, caseR * .13, ST);
+    c.beginPath(); c.roundRect(caseR * .97, -caseR * .13, caseR * .15, caseR * .26, caseR * .05); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = Math.max(1, caseR * .008);
+    for (let i = 1; i < 9; i++) { const yy = -caseR * .13 + i * caseR * .029; c.beginPath(); c.moveTo(caseR * .99, yy); c.lineTo(caseR * 1.11, yy); c.stroke(); }
+  }
+  // Polished steel case
+  c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = caseR * .14; c.shadowOffsetY = caseR * .05;
+  c.fillStyle = metal(c, -caseR, -caseR, caseR, caseR, ST);
+  c.beginPath(); c.arc(0, 0, caseR, 0, TAU); c.fill();
+  c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+
+  // Fixed fluted bezel in white gold: alternating lit and shaded facets
+  const RO = caseR * .99, RI = caseR * .84, N = 72;
+  for (let i = 0; i < N; i++) {
+    const a0 = i / N * TAU - Math.PI / 2, a1 = (i + 1) / N * TAU - Math.PI / 2, am = (a0 + a1) / 2;
+    const lit = .5 + .5 * Math.cos(am + Math.PI * .75);        // light from the upper left
+    const fg = c.createLinearGradient(Math.cos(a0) * RO, Math.sin(a0) * RO, Math.cos(a1) * RO, Math.sin(a1) * RO);
+    const hi = night ? 30 + lit * 20 : 170 + lit * 85, lo = night ? 10 + lit * 8 : 85 + lit * 60;
+    fg.addColorStop(0, `rgb(${lo},${lo + 3},${lo + 6})`); fg.addColorStop(.45, `rgb(${hi},${hi + 2},${hi + 4})`); fg.addColorStop(1, `rgb(${lo * .8},${lo * .8 + 2},${lo * .8 + 5})`);
+    c.fillStyle = fg;
+    c.beginPath(); c.arc(0, 0, RO, a0, a1); c.arc(0, 0, RI, a1, a0, true); c.closePath(); c.fill();
+  }
+  c.strokeStyle = night ? "#202326" : "rgba(255,255,255,.6)"; c.lineWidth = Math.max(1, caseR * .008);
+  c.beginPath(); c.arc(0, 0, RO, 0, TAU); c.stroke();
+  c.strokeStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.stroke();
+
+  // Sloped steel flange with engraved minute numbers
+  const FI = RI * .9;
+  const fl = c.createRadialGradient(0, 0, FI, 0, 0, RI);
+  fl.addColorStop(0, night ? "#14171a" : "#bfc5cb"); fl.addColorStop(1, night ? "#24282c" : "#eef1f3");
+  c.fillStyle = fl; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.arc(0, 0, FI, 0, TAU, true); c.fill("evenodd");
+  c.fillStyle = night ? "#3d4247" : "#5f666d";
+  for (let m = 0; m < 60; m++) { if (m % 5 === 0) continue; c.save(); c.rotate(m / 60 * TAU); c.fillRect(-RI * .004, -RI * .985, RI * .008, RI * .035); c.restore(); }
+  if (!opts.icon) {
+    c.font = "500 " + Math.round(RI * .052) + "px 'Saira Semi Condensed', sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    for (let m = 5; m <= 60; m += 5) { c.save(); c.rotate(m / 60 * TAU); c.fillText(String(m), 0, -(RI + FI) / 2); c.restore(); }
+  }
+
+  // Sunburst blue dial
+  const D = FI;
+  const dg = c.createRadialGradient(0, 0, D * .05, 0, 0, D);
+  dg.addColorStop(0, night ? "#071226" : "#2b4fa3"); dg.addColorStop(.7, night ? "#050d1c" : "#1d3a85"); dg.addColorStop(1, night ? "#030812" : "#132a66");
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
+  if (!night && c.createConicGradient) {
+    const sr = c.createConicGradient(-Math.PI / 4, 0, 0);
+    [[0, .2], [.12, 0], [.25, .22], [.38, 0], [.5, .2], [.62, 0], [.75, .22], [.88, 0], [1, .2]].forEach(([p, a]) => sr.addColorStop(p, `rgba(150,190,255,${a})`));
+    c.fillStyle = sr; c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill();
+    c.save(); c.globalAlpha = .25; c.fillStyle = grain(c); c.beginPath(); c.arc(0, 0, D, 0, TAU); c.fill(); c.restore();
+  }
+  // printed minute track
+  c.fillStyle = night ? "rgba(120,140,170,.35)" : "#e9eef7";
+  for (let m = 0; m < 60; m++) { c.save(); c.rotate(m / 60 * TAU); c.fillRect(-D * .004, -D * .985, D * .008, m % 5 === 0 ? D * .05 : D * .03); c.restore(); }
+
+  // Applied white-gold batons with a lume inlay; none at 3 (date) and an emblem at 12
+  const WG = night ? ["#2a2e33", "#15181b", "#23272b", "#0c0e10"] : ["#ffffff", "#b4bbc2", "#eef1f4", "#7b838b"];
+  const glowOn = () => { c.fillStyle = LUME; if (night) { c.shadowColor = LUME; c.shadowBlur = D * .04; } };
+  for (let i = 1; i < 12; i++) {
+    if (i === 3) continue;
+    c.save(); c.rotate(i / 12 * TAU);
+    const bw = D * .075, top = -D * .9, len = D * .2;
+    c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(-bw / 2 + D * .008, top + D * .01, bw, len);
+    c.fillStyle = metal(c, -bw / 2, top, bw / 2, top + len, WG); c.fillRect(-bw / 2, top, bw, len);
+    glowOn(); c.fillRect(-bw * .26, top + len * .1, bw * .52, len * .8); c.shadowBlur = 0;
+    c.restore();
+  }
+  // emblem at 12: a small applied four-point star with a ring
+  c.save(); c.translate(0, -D * .78);
+  c.fillStyle = metal(c, -D * .07, -D * .07, D * .07, D * .07, WG);
+  c.beginPath();
+  for (let k = 0; k < 8; k++) { const r = k % 2 ? D * .025 : D * .085, a = k / 8 * TAU - Math.PI / 2; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath(); c.fill();
+  c.strokeStyle = night ? "#2a2e33" : "#dfe4e9"; c.lineWidth = Math.max(1, D * .008); c.beginPath(); c.arc(0, 0, D * .05, 0, TAU); c.stroke();
+  glowOn(); c.beginPath(); c.arc(0, 0, D * .016, 0, TAU); c.fill(); c.shadowBlur = 0;
+  c.restore();
+
+  if (!opts.icon) {
+    // Date at 3 in a white window under the lens
+    const dx = D * .7;
+    c.fillStyle = metal(c, dx - D * .12, -D * .1, dx + D * .12, D * .1, WG); c.fillRect(dx - D * .115, -D * .095, D * .23, D * .19);
+    c.fillStyle = night ? "#2b2d2f" : "#fbfbf8"; c.fillRect(dx - D * .1, -D * .08, D * .2, D * .16);
+    c.fillStyle = night ? "#6b6f72" : "#111";
+    c.font = "600 " + Math.round(D * .15) + "px 'Saira Semi Condensed', sans-serif";
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(d.getDate()), dx, D * .01);
+    const lens = c.createLinearGradient(dx - D * .15, -D * .13, dx + D * .15, D * .13);
+    lens.addColorStop(0, "rgba(255,255,255,.3)"); lens.addColorStop(.45, "rgba(255,255,255,.04)"); lens.addColorStop(1, "rgba(0,0,0,.22)");
+    c.fillStyle = lens; c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = Math.max(1, D * .008);
+    c.beginPath(); c.roundRect(dx - D * .155, -D * .125, D * .31, D * .25, D * .06); c.fill(); c.stroke();
+    if (!night) {
+      c.fillStyle = "#f4f6fa";
+      c.font = "600 " + Math.round(D * .1) + "px 'Libre Caslon Text', Georgia, serif";
+      c.fillText("ABISSO", 0, -D * .56);
+      c.font = "500 " + Math.round(D * .055) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("PERPETUO  AUTOMATICO", 0, -D * .46);
+      c.font = "600 " + Math.round(D * .065) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("D I A R I O", 0, -D * .375);
+      c.font = "500 " + Math.round(D * .042) + "px 'Saira Semi Condensed', sans-serif";
+      c.fillText("CRONOMETRO SUPERIORE", 0, D * .3);
+      c.fillText("CERTIFICATO", 0, D * .36);
+      c.font = "500 " + Math.round(D * .032) + "px 'Saira', sans-serif";
+      c.fillText("FATTO IN", -D * .12, D * .945); c.fillText("SVIZZERA", D * .12, D * .945);
+    }
+  }
+  // Hands: white-gold batons with lume, thin steel seconds with a round counterweight
+  const sec = opts.icon ? 0 : Math.floor(((d.getSeconds() * 1000 + d.getMilliseconds()) % 60000) / 125) / 8;
+  const min = d.getMinutes() + d.getSeconds() / 60;
+  const hr = (d.getHours() % 12) + min / 60;
+  const baton = (a, len, wd) => {
+    c.save(); c.rotate(a);
+    c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = D * .02; c.shadowOffsetY = D * .01;
+    c.fillStyle = metal(c, -wd, -len, wd, 0, WG);
+    c.beginPath(); c.moveTo(-wd / 2, D * .08); c.lineTo(-wd / 2, -len + wd * .6); c.lineTo(0, -len); c.lineTo(wd / 2, -len + wd * .6); c.lineTo(wd / 2, D * .08); c.closePath(); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    glowOn(); c.fillRect(-wd * .22, -len + wd * .9, wd * .44, len - wd * .9 - D * .14); c.shadowBlur = 0;
+    c.restore();
+  };
+  baton(hr / 12 * TAU, D * .55, D * .075);
+  baton(min / 60 * TAU, D * .86, D * .06);
+  if (!opts.icon) {
+    c.save(); c.rotate(sec / 60 * TAU);
+    c.strokeStyle = night ? "#4a5560" : "#e7ebef"; c.lineWidth = D * .011; c.lineCap = "round";
+    c.beginPath(); c.moveTo(0, D * .2); c.lineTo(0, -D * .95); c.stroke();
+    c.fillStyle = night ? "#4a5560" : "#e7ebef"; c.beginPath(); c.arc(0, D * .17, D * .03, 0, TAU); c.fill();
+    c.restore();
+  }
+  c.fillStyle = metal(c, -D * .04, -D * .04, D * .04, D * .04, WG); c.beginPath(); c.arc(0, 0, D * .04, 0, TAU); c.fill();
+  c.fillStyle = night ? "#0c0e10" : "#3b4148"; c.beginPath(); c.arc(0, 0, D * .012, 0, TAU); c.fill();
+  if (!opts.icon) {
+    const rg = c.createLinearGradient(-D, -D, D * .3, D * .3);
+    rg.addColorStop(0, "rgba(255,255,255,.1)"); rg.addColorStop(.5, "rgba(255,255,255,0)");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+
 function octPath(c, R, rc) {
   // rounded octagon with flats at 12, 3, 6, 9 and the diagonals
   const pts = [];
@@ -3149,6 +3313,7 @@ function drawModel(c, w, h, d, opts) {
   if (model === "lemano") return drawLemano(c, w, h, d, opts);
   if (model === "corsaro") return drawCorsaro(c, w, h, d, opts);
   if (model === "nereo") return drawNereo(c, w, h, d, opts);
+  if (model === "diario") return drawDiario(c, w, h, d, opts);
   if (model === "ancora") return drawAncora(c, w, h, d, opts);
   if (model === "fondalenero" || model === "fondaleblu") return drawFondale(c, w, h, d, opts, model === "fondaleblu");
   if (model === "scandaglio") return drawScand(c, w, h, d, opts);
@@ -3346,11 +3511,11 @@ const MODELS = {
   ala: { note: "ghiera girevole nei due sensi con regolo calcolatore · tre contatori", hint: "Trascina la ghiera: la scala esterna scorre su quella interna come un regolo. Metti la distanza sopra il tempo in minuti: sopra l'indice 60 leggi la velocità oraria.", pushers: [[2, "A"], [4, "B"]] },
   pista: { note: "ghiera fissa con scala tachimetrica · quadrante panda · tre contatori", hint: "Avvia al passaggio di un cippo, ferma al cippo del chilometro dopo: la lancetta dei secondi indica sulla ghiera la velocità in km/h.", pushers: [[2, "A"], [4, "B"]] },
   orbita: { note: "cassa asimmetrica con anse a lira · ghiera nera tachimetrica da 500 · vetro bombato", hint: "Il cronografo da corsa diventato strumento spaziale: avvia, ferma e azzera con i pulsanti alle 2 e alle 4. Sulla ghiera leggi la velocità sul km tra 7,2 e 60 secondi.", pushers: [[2, "A"], [4, "B"]] },
+  orbita69: { note: "dalla tua foto · la versione d'epoca dell'Orbita · ghiera in alluminio sbiadita col punto sopra il 90 · trizio color crema · contatori piatti · vetro plexi", hint: "Il cronografo da corsa diventato strumento spaziale: avvia, ferma e azzera con i pulsanti alle 2 e alle 4. Sulla ghiera leggi la velocità sul km tra 7,2 e 60 secondi.", pushers: [[2, "A"], [4, "B"]] },
   cosmob: { note: "quadrante bianco · ghiera in ceramica nera · secondi alle 6, 30 minuti alle 3, 12 ore alle 9 · pulsanti a vite", hint: "Avvia al passaggio di un cippo, ferma al cippo del chilometro dopo: sulla ghiera in ceramica leggi la velocità in km/h. I pulsanti a vite alle 2 e alle 4 avviano, fermano e azzerano.", pushers: [[2, "A"], [4, "B"]] },
   cosmon: { note: "quadrante nero con contatori argentati · ghiera in ceramica · bracciale a tre maglie", hint: "Avvia al passaggio di un cippo, ferma al cippo del chilometro dopo: sulla ghiera in ceramica leggi la velocità in km/h. I pulsanti a vite alle 2 e alle 4 avviano, fermano e azzerano.", pushers: [[2, "A"], [4, "B"]] },
   riviera: { note: "cassa quadrata · corona a sinistra · quadrante blu soleil · due contatori quadrati e data alle 6", hint: "Il cronografo quadrato delle corse anni '70: i pulsanti a destra avviano, fermano e azzerano; la corona è a sinistra, come sui primi automatici. La lancetta rossa arriva fino al bordo del quadrato.", pushers: [[2, "A"], [4, "B"]] },
-  mono: { note: "un solo pulsante nella corona: avvia, ferma, azzera · pulsometro su 30 battiti", hint: "Premi il pulsante, conta 30 battiti del polso e premi di nuovo: la lancetta indica i battiti al minuto. Un terzo colpo azzera.", pushers: [[3, "M"]] },
-  ratt: { note: "due lancette dei secondi: una si ferma, l'altra corre · telemetro", hint: "Avvia al lampo e ferma al tuono: la scala blu dà la distanza del temporale in km. Il pulsante alle 10 ferma una sola lancetta per un tempo intermedio e la riallinea.", pushers: [[2, "A"], [4, "B"], [10, "S"]] },
+  fucina: { note: "dalla tua foto · acciaio satinato · lunetta con sei viti ad H · fianchi in composito blu · quadrante blu soleil · piccoli secondi alle 9, 30 minuti alle 3, 12 ore alle 6 · cinturino in caucciù blu", hint: "Il pulsante alle 2 avvia e ferma, quello alle 4 azzera a cronografo fermo. I secondi del cronografo corrono al centro; i minuti si contano alle 3, le ore alle 6.", pushers: [[2, "A"], [4, "B"]] },
 };
 let model = store.get("model", "ala"); if (!MODELS[model]) model = "ala";
 let chronoBy = store.get("chronoBy", {});
@@ -3693,9 +3858,9 @@ function drawRatt(c, w, h, d, opts) {
 
 // ---------- 5. Orbita: moon-era racing chronograph ----------
 const TACH5 = [500, 400, 300, 250, 200, 180, 160, 150, 140, 130, 120, 110, 100, 90, 85, 80, 75, 70, 65, 60];
-function drawOrbita(c, w, h, d, opts) {
+function drawOrbita(c, w, h, d, opts, vint) {
   const g = geom(w, h), { cx, cy, caseR } = g, M = STEEL;
-  const night = !opts.icon && lumeActive(d), lume = night ? "#b6ff9e" : "#f1f2ee";
+  const night = !opts.icon && lumeActive(d), lume = night ? (vint ? "#b9e8a6" : "#b6ff9e") : (vint ? "#dcc796" : "#f1f2ee");
   const s = st(), el = opts.icon ? 0 : elapsedOf(s);
   const R1 = caseR * .97, R2 = caseR * .8, R4 = caseR * .76;
   c.clearRect(0, 0, w, h); c.save(); c.translate(cx, cy);
@@ -3724,8 +3889,9 @@ function drawOrbita(c, w, h, d, opts) {
   caseDisc(c, caseR, M, night, w, h, cx, cy);
   // Black bezel, tachymeter from 500, dot over 90
   c.fillStyle = night ? "#1b1d20" : metal(c, -R1, -R1, R1, R1, M); c.beginPath(); c.arc(0, 0, R1, 0, TAU); c.fill();
-  c.fillStyle = night ? "#030405" : "#0a0b0c"; c.beginPath(); c.arc(0, 0, R1 * .965, 0, TAU); c.arc(0, 0, R2, 0, TAU, true); c.fill("evenodd");
-  const ink = night ? "#343a42" : "#eeeeea", rT = (R1 * .965 + R2) / 2;
+  c.fillStyle = night ? "#030405" : (vint ? "#1c1d1f" : "#0a0b0c"); c.beginPath(); c.arc(0, 0, R1 * .965, 0, TAU); c.arc(0, 0, R2, 0, TAU, true); c.fill("evenodd");
+  if (vint && !night) { c.save(); c.globalAlpha = .5; c.fillStyle = "rgba(255,255,255,.05)"; c.beginPath(); c.arc(0, 0, R1 * .965, Math.PI * .9, Math.PI * 1.6); c.arc(0, 0, R2, Math.PI * 1.6, Math.PI * .9, true); c.fill(); c.restore(); }   // sun-faded aluminium
+  const ink = night ? "#343a42" : (vint ? "#dedbd0" : "#eeeeea"), rT = (R1 * .965 + R2) / 2;
   for (const v of TACH5) {
     const a = 3600 / v / 60 * TAU;
     if (v !== 85) ringText(c, String(v), rT + caseR * .012, a, caseR * (v === 500 ? .05 : .055), ink);
@@ -3749,18 +3915,27 @@ function drawOrbita(c, w, h, d, opts) {
     c.restore();
   }
   const subR = R4 * .27, subD = R4 * .46, t = timeAngles(d);
-  const so = { bg: night ? "#050607" : "#0c0d0e", rings: night ? null : "rgba(255,255,255,.05)", edge: night ? "#14181c" : "#2a2d31", ink: night ? "#2a3038" : "#eeeeea", hand: night ? "#3a4048" : "#f1f2ee" };
+  const so = { bg: night ? "#050607" : (vint ? "#0e0f10" : "#0c0d0e"), rings: night || vint ? null : "rgba(255,255,255,.05)", edge: vint ? null : (night ? "#14181c" : "#2a2d31"), ink: night ? "#2a3038" : "#eeeeea", hand: night ? "#3a4048" : "#f1f2ee" };
   subdial(c, subD, 0, subR, { ...so, n: 30, ticks: 30, major: 5, nums: [10, 20, 30], val: opts.icon ? 0 : (el / 60000) % 30 });
   subdial(c, 0, subD, subR, { ...so, n: 12, ticks: 24, major: 2, nums: [3, 6, 9, 12], val: (el / 3600000) % 12 });
   subdial(c, -subD, 0, subR, { ...so, n: 60, ticks: 60, major: 5, nums: [20, 40, 60], val: opts.icon ? 0 : t.sec });
   if (!night) {
     c.fillStyle = "#eeeeea"; c.textAlign = "center"; c.textBaseline = "middle";
+    if (vint) {
+      // emblem: a small ring with a satellite dot, then the name in capitals, a script line and PROFESSIONALE
+      c.strokeStyle = "#eeeeea"; c.lineWidth = Math.max(1, R4 * .012); c.beginPath(); c.ellipse(0, -R4 * .6, R4 * .05, R4 * .025, 0, 0, TAU); c.stroke();
+      c.fillStyle = lume; c.beginPath(); c.arc(R4 * .045, -R4 * .61, R4 * .012, 0, TAU); c.fill(); c.fillStyle = "#eeeeea";
+      c.font = "600 " + Math.round(R4 * .075) + "px 'Saira', sans-serif"; c.fillText("O R B I T A", 0, -R4 * .5);
+      c.font = "italic 500 " + Math.round(R4 * .075) + "px 'Libre Caslon Text', Georgia, serif"; c.fillText("Lunare", 0, -R4 * .41);
+      c.font = "600 " + Math.round(R4 * .045) + "px 'Saira', sans-serif"; c.fillText("PROFESSIONALE", 0, -R4 * .33);
+    } else {
     c.font = "500 " + Math.round(R4 * .1) + "px 'Libre Caslon Text', Georgia, serif"; c.fillText("Orbita", 0, -R4 * .5);
     c.font = "600 " + Math.round(R4 * .045) + "px 'Saira', sans-serif"; c.fillText("PROFESSIONALE", 0, -R4 * .4);
+    }
   }
   const hf = night ? "#20262c" : "#eceee9", he = night ? "rgba(0,0,0,0)" : "rgba(0,0,0,.4)";
-  baton(c, t.hA, R4 * .52, R4 * .075, hf, he, night ? lume : "#dfe3d6", night);
-  baton(c, t.mA, R4 * .86, R4 * .06, hf, he, night ? lume : "#dfe3d6", night);
+  baton(c, t.hA, R4 * .52, R4 * .075, hf, he, night || vint ? lume : "#dfe3d6", night);
+  baton(c, t.mA, R4 * .86, R4 * .06, hf, he, night || vint ? lume : "#dfe3d6", night);
   if (!opts.icon) {
     c.save(); c.rotate(step8(el) / 60 * TAU);
     const sc = night ? "#3a4048" : "#f1f2ee";
@@ -3776,6 +3951,7 @@ function drawOrbita(c, w, h, d, opts) {
     glass(c, R2);
     c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = R2 * .025; c.lineCap = "round";
     c.beginPath(); c.arc(0, 0, R2 * .93, Math.PI * 1.08, Math.PI * 1.42); c.stroke();
+    if (vint) { const hz = c.createRadialGradient(0, 0, R2 * .6, 0, 0, R2); hz.addColorStop(0, "rgba(255,240,210,0)"); hz.addColorStop(1, "rgba(255,240,210,.07)"); c.fillStyle = hz; c.beginPath(); c.arc(0, 0, R2, 0, TAU); c.fill(); }   // old plexi
   }
   c.restore();
 }
@@ -3858,6 +4034,139 @@ function drawCosmo(c, w, h, d, opts, black) {
 }
 
 // ---------- 7. Riviera: square racing chronograph, crown on the left ----------
+// ---------- 9. Fucina: big brushed chronograph, six H-screws on the bezel, blue composite sides ----------
+function drawFucina(c, w, h, d, opts) {
+  const g = geom(w, h), { cx, cy, caseR } = g;
+  const night = !opts.icon && lumeActive(d), lume = night ? "#9dffb7" : "#f4f6f8";
+  const s = st(), el = opts.icon ? 0 : elapsedOf(s);
+  const BR = night ? ["#2a2e33", "#16191c", "#23272b", "#0c0e10"] : ["#e9ecef", "#aab1b8", "#d6dbe0", "#6b737b"];   // brushed steel
+  const brush = (x0, y0, x1, y1, vertical) => {   // fine satin lines over a shape already in the path
+    if (night) return; c.save(); c.clip(); c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1;
+    for (let k = 0; k < 120; k++) { const t = k / 120; c.beginPath(); if (vertical) { c.moveTo(x0 + (x1 - x0) * t, y0); c.lineTo(x0 + (x1 - x0) * t, y1); } else { c.moveTo(x0, y0 + (y1 - y0) * t); c.lineTo(x1, y0 + (y1 - y0) * t); } c.stroke(); }
+    c.restore();
+  };
+  const screw = (x, y, r, a) => {   // countersunk screw with an H slot
+    c.save(); c.translate(x, y);
+    c.fillStyle = metal(c, -r, -r, r, r, night ? BR : ["#ffffff", "#9aa1a8", "#e3e7eb", "#4d545b"]); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = Math.max(1, r * .12); c.stroke();
+    c.rotate(a); c.fillStyle = night ? "#0a0b0c" : "#2b3036";
+    c.fillRect(-r * .55, -r * .16, r * .22, r * .32 + r * .55); c.fillRect(r * .33, -r * .7, r * .22, r * 1.4); c.fillRect(-r * .55, -r * .7, r * .22, r * .6); c.fillRect(-r * .55, -r * .08, r * 1.1, r * .16);
+    c.restore();
+  };
+  c.clearRect(0, 0, w, h); c.save(); c.translate(cx, cy);
+  if (!opts.icon) {
+    // Blue rubber strap with a fine pebbled texture
+    const sw = caseR * 1.05;
+    const sg = c.createLinearGradient(-sw / 2, 0, sw / 2, 0);
+    sg.addColorStop(0, night ? "#05070b" : "#14284f"); sg.addColorStop(.5, night ? "#0b1220" : "#28467f"); sg.addColorStop(1, night ? "#05070b" : "#14284f");
+    c.fillStyle = sg; c.beginPath(); c.roundRect(-sw / 2, -cy - 20, sw, h + 40, sw * .06); c.fill();
+    if (!night) { c.save(); c.globalAlpha = .5; c.fillStyle = "rgba(0,0,0,.12)"; for (let y = -cy; y < cy; y += caseR * .03) for (let x = -sw / 2 + (Math.round(y) % 2) * 2; x < sw / 2; x += caseR * .03) c.fillRect(x, y, 1.5, 1.5); c.restore(); }
+    // Pushers at 2 and 4: rectangular, on short arms; crown at 3
+    for (const [hh, key] of [[2, "A"], [4, "B"]]) {
+      c.save(); c.rotate(hh / 12 * TAU);
+      const pr = Date.now() - (pushT[key] || 0) < 160 ? caseR * .035 : 0;
+      c.fillStyle = metal(c, -caseR * .1, -caseR * 1.2, caseR * .1, -caseR, BR);
+      c.beginPath(); c.roundRect(-caseR * .06, -caseR * 1.1 + pr, caseR * .12, caseR * .14, 2); c.fill();
+      c.beginPath(); c.roundRect(-caseR * .1, -caseR * 1.19 + pr, caseR * .2, caseR * .1, caseR * .025); c.fill();
+      c.restore();
+    }
+    crown(c, caseR * 1.02, BR);
+  }
+  // Lug blocks top and bottom, each with two screws
+  for (const sg of [-1, 1]) {
+    c.fillStyle = metal(c, -caseR * .6, sg * caseR * .7, caseR * .6, sg * caseR * 1.15, BR);
+    c.beginPath(); c.rect(-caseR * .56, sg > 0 ? caseR * .7 : -caseR * 1.14, caseR * 1.12, caseR * .44);
+    c.fill(); brush(-caseR * .56, -caseR * 1.2, caseR * .56, caseR * 1.2, true);
+    if (!opts.icon) for (const sx of [-1, 1]) screw(sx * caseR * .35, sg * caseR * 1.03, caseR * .045, sx * .5);
+  }
+  // Main case with blue composite inserts on the flanks
+  c.fillStyle = night ? "#0b1220" : "#1d3666";
+  for (const sx of [-1, 1]) { c.beginPath(); c.ellipse(sx * caseR * .9, 0, caseR * .13, caseR * .5, 0, 0, TAU); c.fill(); }
+  caseDisc(c, caseR * .97, BR, night, w, h, cx, cy);
+  // Wide brushed bezel with six screws
+  const RO = caseR * .95, RI = caseR * .74;
+  c.fillStyle = metal(c, -RO, -RO, RO, RO, BR);
+  c.beginPath(); c.arc(0, 0, RO, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.fill("evenodd");
+  if (!night) { c.save(); c.beginPath(); c.arc(0, 0, RO, 0, TAU); c.arc(0, 0, RI, 0, TAU, true); c.clip("evenodd"); c.strokeStyle = "rgba(255,255,255,.1)"; c.lineWidth = 1; for (let y = -RO; y < RO; y += 2) { c.beginPath(); c.moveTo(-RO, y); c.lineTo(RO, y); c.stroke(); } c.restore(); }
+  c.strokeStyle = night ? "#22262a" : "rgba(255,255,255,.55)"; c.lineWidth = Math.max(1, caseR * .008); c.beginPath(); c.arc(0, 0, RO, 0, TAU); c.stroke();
+  c.strokeStyle = "rgba(0,0,0,.4)"; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.stroke();
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, r = (RO + RI) / 2; screw(Math.sin(a) * r, -Math.cos(a) * r, caseR * .05, a); }
+  // Blue composite flange and minute ring
+  const D = RI * .97;
+  c.fillStyle = night ? "#060a12" : "#1a3263"; c.beginPath(); c.arc(0, 0, RI, 0, TAU); c.fill();
+  const tk = night ? "#2a3240" : "#e8edf5";
+  c.fillStyle = tk;
+  for (let m = 0; m < 60; m++) { c.save(); c.rotate(m / 60 * TAU); c.fillRect(-D * .005, -D * .99, D * .01, D * (m % 5 ? .035 : .055)); c.restore(); }
+  if (!opts.icon) for (let m = 5; m <= 60; m += 5) ringText(c, String(m).padStart(2, "0"), D * .87, m / 60 * TAU, D * .055, tk, "500 ");
+  // Sunburst blue dial
+  const DD = D * .8;
+  const dg = c.createRadialGradient(0, 0, DD * .05, 0, 0, DD);
+  dg.addColorStop(0, night ? "#071226" : "#2c4f9a"); dg.addColorStop(1, night ? "#030812" : "#173170");
+  c.fillStyle = dg; c.beginPath(); c.arc(0, 0, DD, 0, TAU); c.fill();
+  if (!night && c.createConicGradient) {
+    const sr = c.createConicGradient(-Math.PI / 4, 0, 0);
+    [[0, .18], [.12, 0], [.25, .2], [.38, 0], [.5, .18], [.62, 0], [.75, .2], [.88, 0], [1, .18]].forEach(([p, a]) => sr.addColorStop(p, `rgba(150,190,255,${a})`));
+    c.fillStyle = sr; c.beginPath(); c.arc(0, 0, DD, 0, TAU); c.fill();
+  }
+  // Applied batons with lume; double at 12, small squares at 3, 6 and 9
+  const AP = night ? "#20262c" : metal(c, -8, -8, 8, 8, ["#ffffff", "#b4bbc2", "#eef1f4", "#7b838b"]);
+  const glowOn = () => { c.fillStyle = lume; if (night) { c.shadowColor = lume; c.shadowBlur = DD * .05; } };
+  for (let i = 0; i < 12; i++) {
+    c.save(); c.rotate(i / 12 * TAU);
+    if (i % 3 === 0 && i !== 0) { c.fillStyle = AP; c.fillRect(-DD * .035, -DD * .98, DD * .07, DD * .07); glowOn(); c.fillRect(-DD * .018, -DD * .965, DD * .036, DD * .04); c.shadowBlur = 0; }
+    else {
+      const offs = i === 0 ? [-DD * .045, DD * .045] : [0];
+      for (const ox of offs) { c.fillStyle = AP; c.fillRect(ox - DD * .04, -DD * .98, DD * .08, DD * .22); glowOn(); c.fillRect(ox - DD * .018, -DD * .95, DD * .036, DD * .16); c.shadowBlur = 0; }
+    }
+    c.restore();
+  }
+  // Counters: running seconds at 9, 30 minutes at 3, 12 hours at 6
+  const t = timeAngles(d);
+  const sub = { bg: night ? "#050b17" : "#1f3d80", edge: night ? "#1a2232" : "#3a5ea6", ink: night ? "#2a3240" : "#e8edf5", hand: night ? "#3a4250" : "#f1f3f6", rings: night ? null : "rgba(255,255,255,.07)" };
+  const r = DD * .26;
+  subdial(c, -DD * .45, 0, r, { ...sub, ticks: 4, major: 1, nums: [], n: 60, val: opts.icon ? 0 : t.sec });
+  if (!opts.icon) { c.strokeStyle = sub.ink; c.lineWidth = Math.max(1, r * .03); c.beginPath(); c.moveTo(-DD * .45 - r * .9, 0); c.lineTo(-DD * .45 + r * .9, 0); c.moveTo(-DD * .45, -r * .9); c.lineTo(-DD * .45, r * .9); c.stroke(); subdial(c, -DD * .45, 0, r, { ...sub, bg: "rgba(0,0,0,0)", edge: null, rings: null, ticks: 0, major: 1, nums: [], n: 60, val: t.sec }); }
+  subdial(c, DD * .45, 0, r, { ...sub, ticks: 30, major: 5, nums: opts.icon ? [] : [10, 20, 30], n: 30, val: opts.icon ? 0 : (el / 60000) % 30 });
+  subdial(c, 0, DD * .45, r, { ...sub, ticks: 24, major: 2, nums: opts.icon ? [] : [4, 8, 12], n: 12, val: (el / 3600000) % 12 });
+  if (!opts.icon) {
+    // Date between 4 and 5
+    const a = 4.5 / 12 * TAU, dr = DD * .7;
+    c.save(); c.translate(Math.sin(a) * dr, -Math.cos(a) * dr); c.rotate(a - Math.PI / 2);
+    c.fillStyle = night ? "#1d2228" : "#c6ccd3"; c.fillRect(-DD * .085, -DD * .065, DD * .17, DD * .13);
+    c.fillStyle = "#0b0c0e"; c.fillRect(-DD * .07, -DD * .05, DD * .14, DD * .1);
+    c.fillStyle = night ? "#6b6f72" : "#f2f3f0"; c.font = "500 " + Math.round(DD * .09) + "px 'Saira Semi Condensed', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(String(d.getDate()), 0, DD * .005);
+    c.restore();
+    if (!night) {
+      c.fillStyle = "#f1f3f6"; c.textAlign = "center"; c.textBaseline = "middle";
+      // emblem: a small anvil above the name
+      c.beginPath(); c.moveTo(-DD * .06, -DD * .52); c.lineTo(DD * .06, -DD * .52); c.lineTo(DD * .03, -DD * .49); c.lineTo(DD * .03, -DD * .46); c.lineTo(DD * .05, -DD * .44); c.lineTo(-DD * .05, -DD * .44); c.lineTo(-DD * .03, -DD * .46); c.lineTo(-DD * .03, -DD * .49); c.closePath(); c.fill();
+      c.font = "700 " + Math.round(DD * .095) + "px 'Saira', sans-serif"; c.fillText("FUCINA", 0, -DD * .33);
+      c.font = "500 " + Math.round(DD * .04) + "px 'Saira', sans-serif"; c.fillText("CRONOGRAFO", 0, -DD * .23);
+      c.font = "500 " + Math.round(D * .03) + "px 'Saira', sans-serif";
+      c.fillText("F A T T O   I N", -D * .2, D * .8); c.fillText("S V I Z Z E R A", D * .2, D * .8);
+    }
+  }
+  // Hands: skeleton batons with lume tips, thin white chrono seconds
+  const hf = night ? "#20262c" : metal(c, -9, 0, 9, 0, ["#ffffff", "#b4bbc2", "#eef1f4", "#7b838b"]);
+  const skel = (a, len, wd) => {
+    c.save(); c.rotate(a);
+    c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = DD * .02; c.shadowOffsetY = DD * .01;
+    c.fillStyle = hf; c.beginPath(); c.moveTo(-wd / 2, DD * .06); c.lineTo(-wd / 2, -len + wd); c.lineTo(0, -len); c.lineTo(wd / 2, -len + wd); c.lineTo(wd / 2, DD * .06); c.closePath(); c.fill();
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.fillStyle = night ? "#030812" : "#1d3a7a"; c.fillRect(-wd * .22, -len * .55, wd * .44, len * .45);   // open window
+    glowOn(); c.fillRect(-wd * .25, -len + wd * 1.1, wd * .5, len * .38 - wd); c.shadowBlur = 0;
+    c.restore();
+  };
+  skel(t.hA, DD * .6, DD * .09);
+  skel(t.mA, DD * .92, DD * .075);
+  if (!opts.icon) chronoHand(c, step8(el) / 60 * TAU, D * .96, night ? "#3a4250" : "#f1f3f6", null, D * .012);
+  c.fillStyle = hf; c.beginPath(); c.arc(0, 0, DD * .05, 0, TAU); c.fill();
+  c.fillStyle = night ? "#0c0e10" : "#3b4148"; c.beginPath(); c.arc(0, 0, DD * .015, 0, TAU); c.fill();
+  if (!opts.icon) glass(c, RI);
+  c.restore();
+}
+
 function drawRiviera(c, w, h, d, opts) {
   const g = geom(w, h), { cx, cy, caseR } = g, M = STEEL;
   const night = !opts.icon && lumeActive(d), lume = night ? "#9dffb7" : "#f1f2ee";
@@ -3979,8 +4288,9 @@ function draw(c, w, h, d, opts = {}) {
 }
 function drawModel(c, w, h, d, opts) {
   if (model === "riviera") return drawRiviera(c, w, h, d, opts);
+  if (model === "fucina") return drawFucina(c, w, h, d, opts);
   if (model === "cosmob" || model === "cosmon") return drawCosmo(c, w, h, d, opts, model === "cosmon");
-  if (model === "orbita") return drawOrbita(c, w, h, d, opts);
+  if (model === "orbita" || model === "orbita69") return drawOrbita(c, w, h, d, opts, model === "orbita69");
   if (model === "pista") return drawPista(c, w, h, d, opts);
   if (model === "mono") return drawMono(c, w, h, d, opts);
   if (model === "ratt") return drawRatt(c, w, h, d, opts);
@@ -4081,8 +4391,8 @@ function updateRead() {
   $("ellbl").textContent = s.run ? "cronografo in marcia" : (el ? "cronografo fermo" : "cronografo a zero");
   let v = "--", l = "";
   if (model === "ala") { v = n1(alaReading()); l = "sul regolo, sopra l'indice 60"; }
-  else if (model === "pista" || model === "orbita" || model === "cosmob" || model === "cosmon") { l = "tachimetro: velocità sul km"; if (sec >= (model === "orbita" ? 7.2 : 9) && sec <= 60) v = n1(3600 / sec) + " km/h"; else if (sec > 60) l = "oltre 60 s: fuori scala"; }
-  else if (model === "riviera") { l = "cronografo puro, senza scale"; }
+  else if (model === "pista" || model === "orbita" || model === "orbita69" || model === "cosmob" || model === "cosmon") { l = "tachimetro: velocità sul km"; if (sec >= (model === "orbita" || model === "orbita69" ? 7.2 : 9) && sec <= 60) v = n1(3600 / sec) + " km/h"; else if (sec > 60) l = "oltre 60 s: fuori scala"; }
+  else if (model === "riviera" || model === "fucina") { l = "cronografo puro, senza scale"; }
   else if (model === "mono") { l = "pulsometro: 30 battiti"; if (sec >= 9 && sec <= 60) v = Math.round(1800 / sec) + " bpm"; else if (sec > 60) l = "oltre 60 s: fuori scala"; }
   else if (model === "ratt") { l = s.split != null ? "intermedio " + fmt(s.split) : "telemetro: lampo → tuono"; const t2 = s.split != null ? step8(s.split) : sec; if (t2 > 0) v = n1(t2 * .343) + " km"; }
   $("sc").textContent = v; $("sclbl").textContent = l;
